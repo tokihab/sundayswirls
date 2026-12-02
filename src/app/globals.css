@@ -1,0 +1,145 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* ============================================================
+   SUNDAY SWIRLS — Global Styles
+   Anchored to the brand's tropical warmth + Cinnabell playfulness.
+   ============================================================ */
+
+@layer base {
+  :root {
+    --color-cream: #FFFBF0;
+    --color-paper: #FFF3D0;
+    --color-teal: #1B7A8C;
+    --color-teal-light: #3BA8BE;
+    --color-coral: #E8724A;
+    --color-cocoa: #3D2416;
+    --color-sage: #A8C090;
+    --color-lavender: #C8B8DC;
+    --font-display: 'Fraunces', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-accent: 'Caveat', cursive;
+    --font-brand: 'Sacramento', cursive;
+    --section-pad-y: clamp(3rem, 8vw, 7rem);
+    --section-pad-x: clamp(1rem, 4vw, 2rem);
+    --content-max: 1280px;
+    --narrow-max: 960px;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--color-cocoa);
+    background-color: var(--color-cream);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-variation-settings: 'opsz' 72;
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--color-paper);
+    color: var(--color-cocoa);
+  }
+}
+
+@layer components {
+  /* Shared section wrapper — plain CSS instead of @apply to avoid IDE warnings */
+  .section-wrap {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    max-width: var(--content-max);
+  }
+  @media (min-width: 640px) {
+    .section-wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .section-wrap { padding-left: 2rem; padding-right: 2rem; }
+  }
+
+  .section-narrow {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    max-width: var(--narrow-max);
+  }
+  @media (min-width: 640px) {
+    .section-narrow { padding-left: 1.5rem; padding-right: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .section-narrow { padding-left: 2rem; padding-right: 2rem; }
+  }
+
+  /* Sticker badge — decorative Cinnabell-inspired element */
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 1.5rem;
+    border: 2px solid var(--color-cocoa);
+    padding: 0.375rem 1rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transform: rotate(-2deg);
+  }
+
+  /* Price badge */
+  .price-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.875rem;
+    background-color: var(--color-paper);
+    padding: 0.25rem 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-cocoa);
+  }
+
+  /* Strikethrough price */
+  .price-original {
+    color: #7A4A30;
+    text-decoration: line-through;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    opacity: 0.6;
+  }
+}
+
+@layer utilities {
+  .swirl-underline {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8'%3E%3Cpath d='M0 4 Q 15 0 30 4 T 60 4 T 90 4 T 120 4' fill='none' stroke='%23E8724A' stroke-width='2' opacity='0.6'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: bottom;
+    background-size: 60px 8px;
+    padding-bottom: 8px;
+  }
+}
