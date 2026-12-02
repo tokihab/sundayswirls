@@ -11,3 +11,8 @@ Thumbs.db
 coverage/
 NUL
 .playwright-mcp/
+# Source assets (already processed into public/media/)
+actual swirls/
+inspo/
+# Debug screenshots
+sundayswirls/
