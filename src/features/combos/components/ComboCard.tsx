@@ -2,44 +2,47 @@
 
 import Image from 'next/image'
 import { Package } from 'lucide-react'
-import type { ComboDefinition } from '../types/combo.types'
+import type { ComboDefinition, ComboSlotSelection } from '../types/combo.types'
+import { getComboBoxImages } from '@/features/menu/data/combos'
 import { formatPrice } from '@/shared/utils/format-price'
 
 interface ComboCardProps {
   combo: ComboDefinition
+  /** Current builder state from parent — drives the live box image display. */
+  selections: ComboSlotSelection[]
   onBuildCombo: (comboId: string) => void
 }
 
-export function ComboCard({ combo, onBuildCombo }: ComboCardProps) {
+export function ComboCard({ combo, selections, onBuildCombo }: ComboCardProps) {
   const savingsPercent = Math.round(
-    ((combo.originalPriceInCents - combo.priceInCents) /
-      combo.originalPriceInCents) *
-      100,
+    ((combo.originalPriceInCents - combo.priceInCents) / combo.originalPriceInCents) * 100,
   )
+
+  // getComboBoxImages handles the placeholder (box-1) when selections is empty
+  const boxImages = getComboBoxImages(combo.id, selections)
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-card border border-cocoa/10 bg-white shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
-      {/* Image */}
-      <div className="relative overflow-hidden">
-        <div className="relative aspect-[16/9]">
-          {combo.image ? (
-            <Image
-              src={combo.image}
-              alt={combo.name}
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-              sizes="(max-width: 768px) 100vw, 50vw"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center bg-paper">
-              <span className="font-accent text-3xl text-cocoa-soft">
-                {combo.name}
-              </span>
+      {/* Dynamic box image display */}
+      <div className="relative overflow-hidden bg-paper px-6 pb-4 pt-6">
+        <div className="flex h-36 items-center justify-center gap-3">
+          {boxImages.map((src, i) => (
+            <div
+              key={i}
+              className="relative h-full flex-1 max-w-[110px]"
+            >
+              <Image
+                src={src}
+                alt={`${combo.name} — box ${i + 1}`}
+                fill
+                className="object-contain"
+                sizes="110px"
+              />
             </div>
-          )}
+          ))}
         </div>
 
-        {/* Savings badge */}
+        {/* Savings badge — top-right of image area */}
         <span className="absolute right-3 top-3 rounded-badge bg-coral px-3 py-1 font-display text-sm font-bold text-white shadow-float">
           Save {savingsPercent}%
         </span>
@@ -58,7 +61,7 @@ export function ComboCard({ combo, onBuildCombo }: ComboCardProps) {
           <span>{combo.totalRolls} rolls</span>
         </div>
 
-        {/* Price */}
+        {/* Price: prominent current price + strikethrough original */}
         <div className="mt-4 flex items-baseline gap-3">
           <span className="font-display text-display-md font-bold text-cocoa">
             {formatPrice(combo.priceInCents)}

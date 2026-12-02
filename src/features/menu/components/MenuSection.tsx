@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { CategoryNav } from './CategoryNav'
 import { ProductCard } from './ProductCard'
 import { getProductsByCategory } from '../data/products'
-import { categoryList } from '../data/categories'
+import { categories, categoryList } from '../data/categories'
 import type { CategoryId, Product } from '../types/product.types'
 
 interface MenuSectionProps {
@@ -31,14 +31,16 @@ export function MenuSection({ onAddToCart }: MenuSectionProps) {
           </p>
         </div>
 
-        {/* Category tabs */}
-        <div className="mb-8 flex justify-center">
-          <CategoryNav
-            categories={categoryList}
-            activeCategory={activeCategory}
-            onSelect={setActiveCategory}
-          />
-        </div>
+        {/* Category tabs — rendered only when multiple categories exist */}
+        {categoryList.length > 1 && (
+          <div className="mb-8 flex justify-center">
+            <CategoryNav
+              categories={categoryList}
+              activeCategory={activeCategory}
+              onSelect={setActiveCategory}
+            />
+          </div>
+        )}
 
         {/* Grid / special states */}
         {activeCategory === 'combos' ? (
@@ -79,19 +81,26 @@ export function MenuSection({ onAddToCart }: MenuSectionProps) {
           </motion.div>
         ) : (
           <AnimatePresence mode="popLayout">
-            <motion.div
-              key={activeCategory}
-              className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              <AnimatePresence mode="popLayout">
-                {filteredProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onAddToCart={onAddToCart}
-                  />
-                ))}
-              </AnimatePresence>
+            <motion.div key={activeCategory}>
+              {/* Category pill label — top-left of grid */}
+              <div className="mb-4">
+                <span className="inline-flex items-center rounded-pill border border-teal/30 px-3 py-1 font-body text-label font-bold uppercase tracking-wide text-teal">
+                  {categories[activeCategory].name}
+                </span>
+              </div>
+
+              {/* Product grid — 1 col mobile, 2 col tablet, 3 col desktop */}
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <AnimatePresence mode="popLayout">
+                  {filteredProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onAddToCart={onAddToCart}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
             </motion.div>
           </AnimatePresence>
         )}

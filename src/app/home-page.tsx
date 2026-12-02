@@ -6,6 +6,7 @@ import { Footer } from '@/features/navigation/components/Footer'
 import { HeroSection } from '@/features/home/components/HeroSection'
 import { BrandStory } from '@/features/home/components/BrandStory'
 import { FeaturedProducts } from '@/features/home/components/FeaturedProducts'
+import { OurRoaster } from '@/features/home/components/OurRoaster'
 import { ReviewsSection } from '@/features/home/components/ReviewsSection'
 import { MenuSection } from '@/features/menu/components/MenuSection'
 import { CombosSection } from '@/features/combos/components/CombosSection'
@@ -101,7 +102,7 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <BrandStory />
-        <FeaturedProducts onAddToCart={(id: string) => handleAddProduct(id)} />
+        <OurRoaster onAddToCart={(id: string) => handleAddProduct(id)} />
         <MenuSection onAddToCart={(product: Product) => handleAddProduct(product)} />
         <CombosSection onAddCombo={handleAddCombo} />
         <OrderInfoSection />

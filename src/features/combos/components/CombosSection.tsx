@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { ComboCard } from './ComboCard'
 import { ComboBuilder } from './ComboBuilder'
 import { combos, getComboById } from '@/features/menu/data/combos'
@@ -20,7 +20,26 @@ interface CombosSectionProps {
 
 export function CombosSection({ onAddCombo }: CombosSectionProps) {
   const [activeComboId, setActiveComboId] = useState<string | null>(null)
+  /**
+   * Tracks the most-recent selections for each combo so ComboCard can show
+   * live box images as the user builds in the modal.
+   */
+  const [selectionsMap, setSelectionsMap] = useState<Record<string, ComboSlotSelection[]>>({})
+
   const activeCombo = activeComboId ? getComboById(activeComboId) : null
+
+  /**
+   * Called by ComboBuilder on every selection change.
+   * Stable while the same combo modal is open (activeComboId doesn't change).
+   */
+  const handleBuilderSelectionsChange = useCallback(
+    (selections: ComboSlotSelection[]) => {
+      if (activeComboId) {
+        setSelectionsMap((prev) => ({ ...prev, [activeComboId]: selections }))
+      }
+    },
+    [activeComboId],
+  )
 
   return (
     <section id="combos" className="bg-sage-pale py-section-md lg:py-section-lg">
@@ -36,7 +55,7 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
           </p>
         </div>
 
-        {/* Combo cards */}
+        {/* Two combo cards side by side on md+ */}
         <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2">
           {combos
             .filter((c) => c.isAvailable)
@@ -44,19 +63,21 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
               <ComboCard
                 key={combo.id}
                 combo={combo}
+                selections={selectionsMap[combo.id] ?? []}
                 onBuildCombo={setActiveComboId}
               />
             ))}
         </div>
       </div>
 
-      {/* Combo builder modal */}
+      {/* Combo builder modal — only mounted while a combo is active */}
       {activeCombo && (
         <ComboBuilder
           combo={activeCombo}
           isOpen={!!activeComboId}
           onClose={() => setActiveComboId(null)}
           onAddCombo={onAddCombo}
+          onSelectionsChange={handleBuilderSelectionsChange}
         />
       )}
     </section>

@@ -2,103 +2,74 @@
 
 import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
+import { HeroLogoBurst } from './HeroLogoBurst'
 
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion()
 
-  const fadeUp = prefersReducedMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 20 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-      }
-
-  const scaleIn = prefersReducedMotion
-    ? {}
-    : {
-        initial: { opacity: 0, scale: 0.85 },
-        animate: { opacity: 1, scale: 1 },
-        transition: {
-          duration: 0.8,
-          ease: [0.16, 1, 0.3, 1],
-          delay: 0.1,
-        },
-      }
+  const fadeUp = (delay = 0) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 20 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const, delay },
+        }
 
   return (
     <section
       id="home"
-      className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-cream px-4 py-24"
+      className="relative flex min-h-screen flex-col items-center justify-center overflow-x-clip bg-cream px-4 py-24"
     >
-      {/* Speckle texture overlay — inspired by Gabe's Cookies */}
+      {/* Speckle texture */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage:
-            'radial-gradient(circle, #3D2416 0.6px, transparent 0.6px)',
+          backgroundImage: 'radial-gradient(circle, #3D2416 0.6px, transparent 0.6px)',
           backgroundSize: '24px 24px',
           opacity: 0.06,
         }}
         aria-hidden="true"
       />
 
-      {/* Content */}
       <div className="relative z-10 flex flex-col items-center text-center">
-        {/* Tagline above logo */}
-        <motion.p
-          className="font-accent text-2xl font-bold text-teal sm:text-3xl"
-          {...fadeUp}
-        >
-          Baked fresh, with love
-        </motion.p>
-
-        {/* Large centered logo */}
-        <motion.div className="mt-6 sm:mt-8" {...scaleIn}>
-          <Image
-            src="/images/brand/logo.jpeg"
-            alt="Sunday Swirls logo"
-            width={320}
-            height={320}
-            className="h-[240px] w-[240px] rounded-full object-cover shadow-float sm:h-[300px] sm:w-[300px] lg:h-[360px] lg:w-[360px]"
-            priority
-          />
+        {/* Logo with burst — z-index layering handled inside HeroLogoBurst */}
+        <motion.div {...(prefersReducedMotion ? {} : { initial: { opacity: 0, scale: 0.85 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.1 } })}>
+          <HeroLogoBurst>
+            {/* Transparent-bg logo: rounded-full + object-contain, no shadow disc */}
+            <Image
+              src="/media/image.svg"
+              alt="Sunday Swirls logo"
+              width={360}
+              height={360}
+              className="h-[220px] w-[220px] sm:h-[280px] sm:w-[280px] lg:h-[340px] lg:w-[340px]"
+              priority
+            />
+          </HeroLogoBurst>
         </motion.div>
 
-        {/* Brand name below logo — Pacifico, large and bold-feeling */}
+        {/* §1 copy: "Baked fresh, with love" replaces "Sunday Swirls" h1 */}
         <motion.h1
           className="mt-6 font-brand text-4xl text-cocoa sm:text-5xl lg:text-6xl"
-          {...fadeUp}
-          transition={{
-            ...fadeUp.transition,
-            delay: prefersReducedMotion ? 0 : 0.3,
-          }}
+          {...fadeUp(0.3)}
         >
-          Sunday Swirls
+          Baked fresh, with love
         </motion.h1>
 
-        {/* Description */}
+        {/* Subtitle unchanged */}
         <motion.p
           className="mx-auto mt-4 max-w-md text-body-lg text-cocoa-soft"
-          {...fadeUp}
-          transition={{
-            ...fadeUp.transition,
-            delay: prefersReducedMotion ? 0 : 0.4,
-          }}
+          {...fadeUp(0.4)}
         >
           Handmade cinnamon rolls delivered in Enschede.
           <br />
           Pre-order at least 24 hours ahead.
         </motion.p>
 
-        {/* CTA buttons */}
+        {/* CTAs unchanged */}
         <motion.div
           className="mt-8 flex flex-wrap items-center justify-center gap-4"
-          {...fadeUp}
-          transition={{
-            ...fadeUp.transition,
-            delay: prefersReducedMotion ? 0 : 0.5,
-          }}
+          {...fadeUp(0.5)}
         >
           <a
             href="#menu"

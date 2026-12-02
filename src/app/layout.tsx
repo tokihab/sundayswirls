@@ -33,12 +33,16 @@ export const metadata: Metadata = {
   description:
     'Freshly baked, handmade cinnamon rolls delivered to your door in Enschede. Original, Chocolate, Biscoff, Strawberry and more. Pre-order at least 24 hours in advance.',
   keywords: ['cinnamon rolls', 'bakery', 'Enschede', 'Sunday Swirls', 'handmade', 'delivery'],
+  icons: {
+    icon: [{ url: '/media/image.svg', type: 'image/svg+xml' }],
+    apple: [{ url: '/media/logo-raster.png', sizes: '180x180' }],
+  },
   openGraph: {
     title: 'Sunday Swirls — Handmade Cinnamon Rolls',
     description: 'Freshly baked, handmade cinnamon rolls delivered in Enschede.',
     type: 'website',
     locale: 'en_NL',
-    images: [{ url: '/images/hero/hero-main.jpeg', width: 1200, height: 630 }],
+    images: [{ url: '/media/logo-raster.png', width: 512, height: 512 }],
   },
 }
 
