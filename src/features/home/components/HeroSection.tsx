@@ -47,10 +47,10 @@ export function HeroSection() {
       <div className="relative z-10 flex flex-col items-center text-center">
         {/* Tagline above logo */}
         <motion.p
-          className="font-accent text-xl text-teal sm:text-2xl"
+          className="font-accent text-2xl font-bold text-teal sm:text-3xl"
           {...fadeUp}
         >
-          Baked fresh, with love ✨
+          Baked fresh, with love
         </motion.p>
 
         {/* Large centered logo */}
@@ -65,9 +65,9 @@ export function HeroSection() {
           />
         </motion.div>
 
-        {/* Brand name below logo — uppercase, tracked out */}
+        {/* Brand name below logo — Pacifico, large and bold-feeling */}
         <motion.h1
-          className="mt-6 font-display text-display-md font-bold uppercase tracking-[0.15em] text-cocoa sm:text-display-lg"
+          className="mt-6 font-brand text-4xl text-cocoa sm:text-5xl lg:text-6xl"
           {...fadeUp}
           transition={{
             ...fadeUp.transition,

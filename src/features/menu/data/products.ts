@@ -1,20 +1,5 @@
 import type { Product } from '../types/product.types'
 
-/**
- * Sunday Swirls product catalogue.
- *
- * All prices in integer EUR cents.
- * Image mapping based on available photography — see DESIGN.md § Image Art Direction.
- *
- * Photo assignments:
- *   original-rolls.jpeg  → Original Cinnamon Rolls (cream-cheese iced in box)
- *   chocolate-rolls.jpeg → Chocolate Rolls (chocolate-topped in box)
- *   caramel-mix.jpeg     → Biscoff Cinnamon Rolls (mixed box with caramel)
- *   original-plate.jpeg  → Apple Cinnamon Rolls (swirl visible on plate — closest match)
- *   raw-swirls.jpeg      → Pecan Salted Caramel (raw spiral, parchment — earthy feel)
- *   original-pan.jpeg    → Strawberry Rolls (gooey pan shot — festive)
- *   No real photo         → Monkey Bites (branded placeholder)
- */
 export const products: Product[] = [
   {
     id: 'original-cinnamon-rolls',
@@ -37,7 +22,7 @@ export const products: Product[] = [
     categoryId: 'main-dishes',
     priceInCents: 1800,
     quantity: 4,
-    image: '/images/products/raw-swirls.jpeg',
+    image: '/images/products/pecan-rolls.jpeg',
     hasRealImage: true,
     isPremium: true,
     premiumSurchargeInCents: 100,
@@ -103,11 +88,12 @@ export const products: Product[] = [
   {
     id: 'strawberry-rolls',
     name: 'Strawberry Rolls',
-    description: 'Rolls with special strawberry filling topped with strawberry icing and strawberry cubes.',
+    description:
+      'Rolls with special strawberry filling topped with strawberry icing and strawberry cubes.',
     categoryId: 'main-dishes',
     priceInCents: 1800,
     quantity: 4,
-    image: '/images/products/original-pan.jpeg',
+    image: '/images/products/strawberry-rolls.jpeg',
     hasRealImage: true,
     isPremium: true,
     premiumSurchargeInCents: 100,
@@ -126,9 +112,8 @@ export function getProductsByCategory(categoryId: string): Product[] {
     .sort((a, b) => a.sortOrder - b.sortOrder)
 }
 
-/** Products eligible for combo selection (all main dishes that are single-flavour packs) */
 export function getComboEligibleProducts(): Product[] {
   return products.filter(
-    (p) => p.categoryId === 'main-dishes' && p.id !== 'monkey-bites' && p.isAvailable
+    (p) => p.categoryId === 'main-dishes' && p.id !== 'monkey-bites' && p.isAvailable,
   )
 }

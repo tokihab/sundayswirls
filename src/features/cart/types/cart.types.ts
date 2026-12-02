@@ -52,6 +52,8 @@ export interface CartState {
   items: CartItem[]
   /** Timestamp of last modification (for localStorage sync) */
   lastModified: number
+  /** ISO date string chosen by customer for delivery, e.g. "2025-06-07" */
+  deliveryDate?: string
 }
 
 export interface CartSummary {
@@ -59,4 +61,5 @@ export interface CartSummary {
   itemCount: number
   totalPieces: number
   subtotalInCents: number
+  deliveryDate?: string
 }

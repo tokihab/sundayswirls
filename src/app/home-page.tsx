@@ -11,6 +11,7 @@ import { MenuSection } from '@/features/menu/components/MenuSection'
 import { CombosSection } from '@/features/combos/components/CombosSection'
 import { CartDrawer } from '@/features/cart/components/CartDrawer'
 import { CartPage } from '@/features/cart/components/CartPage'
+import { DeliveryDatePicker } from '@/features/cart/components/DeliveryDatePicker'
 import { SocialSection } from '@/features/social/components/SocialSection'
 import { OrderInfoSection } from '@/features/ordering/components/OrderInfoSection'
 import { useCart } from '@/features/cart/hooks/use-cart'
@@ -23,6 +24,8 @@ export default function HomePage() {
     items,
     summary,
     itemCount,
+    deliveryDate,
+    setDeliveryDate,
     addProduct,
     addCombo,
     removeItem,
@@ -31,19 +34,47 @@ export default function HomePage() {
   } = useCart()
 
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
+  // Queue a pending action to run after date selection
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
+
+  /**
+   * When adding an item, if no delivery date is set yet, open the date picker first.
+   * After date confirmation the pending action is run automatically.
+   */
+  const withDateCheck = useCallback(
+    (action: () => void) => {
+      if (!deliveryDate) {
+        setPendingAction(() => action)
+        setIsDatePickerOpen(true)
+      } else {
+        action()
+        setIsCartOpen(true)
+      }
+    },
+    [deliveryDate],
+  )
+
+  const handleDateConfirm = useCallback(
+    (date: string) => {
+      setDeliveryDate(date)
+      if (pendingAction) {
+        pendingAction()
+        setPendingAction(null)
+        setIsCartOpen(true)
+      }
+    },
+    [pendingAction, setDeliveryDate],
+  )
 
   const handleAddProduct = useCallback(
     (productOrId: Product | string) => {
       const product =
-        typeof productOrId === 'string'
-          ? getProductById(productOrId)
-          : productOrId
-      if (product) {
-        addProduct(product)
-        setIsCartOpen(true)
-      }
+        typeof productOrId === 'string' ? getProductById(productOrId) : productOrId
+      if (!product) return
+      withDateCheck(() => addProduct(product))
     },
-    [addProduct],
+    [addProduct, withDateCheck],
   )
 
   const handleAddCombo = useCallback(
@@ -56,58 +87,43 @@ export default function HomePage() {
       totalRolls: number,
       image: string | null,
     ) => {
-      addCombo(
-        comboId,
-        comboName,
-        basePriceInCents,
-        surchargeInCents,
-        selections,
-        totalRolls,
-        image,
+      withDateCheck(() =>
+        addCombo(comboId, comboName, basePriceInCents, surchargeInCents, selections, totalRolls, image),
       )
-      setIsCartOpen(true)
     },
-    [addCombo],
+    [addCombo, withDateCheck],
   )
 
   return (
     <>
-      <Navbar
-        cartItemCount={itemCount}
-        onCartClick={() => setIsCartOpen(true)}
-      />
+      <Navbar cartItemCount={itemCount} onCartClick={() => setIsCartOpen(true)} />
 
       <main>
         <HeroSection />
         <BrandStory />
         <FeaturedProducts onAddToCart={(id: string) => handleAddProduct(id)} />
-
         <MenuSection onAddToCart={(product: Product) => handleAddProduct(product)} />
         <CombosSection onAddCombo={handleAddCombo} />
-
         <OrderInfoSection />
         <ReviewsSection />
         <SocialSection />
 
-        {/* Cart / Order Summary Section */}
         {items.length > 0 && (
-          <section id="cart" className="py-section-md lg:py-section-lg">
-            <div className="section-wrap">
-              <CartPage
-                items={items}
-                summary={summary}
-                onUpdateQuantity={updateQuantity}
-                onRemoveItem={removeItem}
-                onClearCart={clearCart}
-              />
-            </div>
+          <section className="py-section-md lg:py-section-lg">
+            <CartPage
+              items={items}
+              summary={summary}
+              onUpdateQuantity={updateQuantity}
+              onRemoveItem={removeItem}
+              onClearCart={clearCart}
+              onChangeDateClick={() => setIsDatePickerOpen(true)}
+            />
           </section>
         )}
       </main>
 
       <Footer />
 
-      {/* Cart Drawer */}
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
@@ -115,6 +131,13 @@ export default function HomePage() {
         summary={summary}
         onUpdateQuantity={updateQuantity}
         onRemoveItem={removeItem}
+      />
+
+      <DeliveryDatePicker
+        isOpen={isDatePickerOpen}
+        onClose={() => { setIsDatePickerOpen(false); setPendingAction(null) }}
+        onConfirm={handleDateConfirm}
+        currentDate={deliveryDate}
       />
     </>
   )

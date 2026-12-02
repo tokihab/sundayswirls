@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Fraunces, DM_Sans, Caveat, Sacramento } from 'next/font/google'
+import { Fraunces, DM_Sans, Caveat, Pacifico } from 'next/font/google'
 import './globals.css'
 
 const fraunces = Fraunces({
@@ -21,10 +21,10 @@ const caveat = Caveat({
   display: 'swap',
 })
 
-const sacramento = Sacramento({
+const pacifico = Pacifico({
   weight: '400',
   subsets: ['latin'],
-  variable: '--font-sacramento',
+  variable: '--font-pacifico',
   display: 'swap',
 })
 
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${sacramento.variable}`}
+      className={`${fraunces.variable} ${dmSans.variable} ${caveat.variable} ${pacifico.variable}`}
     >
       <body className="font-body bg-cream text-cocoa antialiased">
         {children}

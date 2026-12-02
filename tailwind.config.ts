@@ -40,7 +40,7 @@ const config: Config = {
         display: ['Fraunces', 'serif'],
         body:    ['DM Sans', 'sans-serif'],
         accent:  ['Caveat', 'cursive'],
-        brand:   ['Sacramento', 'cursive'],
+        brand:   ['Pacifico', 'cursive'],
       },
       fontSize: {
         // Typescale — works across desktop and mobile
