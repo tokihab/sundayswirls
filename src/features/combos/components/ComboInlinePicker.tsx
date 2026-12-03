@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { ArrowLeft } from 'lucide-react'
 import { motion } from 'framer-motion'
 import type { ComboDefinition, ComboSlotSelection } from '../types/combo.types'
 import { cn } from '@/shared/lib/cn'
@@ -17,6 +18,7 @@ interface ComboInlinePickerProps {
   selections: ComboSlotSelection[]
   onSelectFlavour: (slotId: string, productId: string) => void
   onReset: () => void
+  onClose: () => void
   currentStep: number
 }
 
@@ -25,6 +27,7 @@ export function ComboInlinePicker({
   selections,
   onSelectFlavour,
   onReset,
+  onClose,
   currentStep,
 }: ComboInlinePickerProps) {
   const selectableSlots = combo.slots.filter((s) => !s.lockedProductId)
@@ -65,17 +68,28 @@ export function ComboInlinePicker({
       className="overflow-hidden"
     >
       <div className="mt-6 rounded-card border border-teal/20 bg-white p-6 shadow-card">
-        {/* Step label + reset */}
-        <div className="mb-5 flex items-center justify-center gap-4">
-          <p className="font-brand text-xl text-cocoa">{stepLabel}</p>
-          {selections.length > 0 && !allComplete && (
+        {/* Header: back button + step label + reset */}
+        <div className="mb-5 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex shrink-0 items-center gap-1 text-body-sm font-semibold text-cocoa-soft transition-colors hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
+            aria-label="Close flavour picker"
+          >
+            <ArrowLeft size={15} aria-hidden="true" />
+            Back
+          </button>
+          <p className="flex-1 text-center font-brand text-xl text-cocoa">{stepLabel}</p>
+          {selections.length > 0 && !allComplete ? (
             <button
               type="button"
               onClick={onReset}
-              className="text-body-sm text-cocoa-soft underline transition-colors hover:text-teal"
+              className="shrink-0 text-body-sm text-cocoa-soft underline transition-colors hover:text-teal"
             >
-              Start over
+              Reset
             </button>
+          ) : (
+            <div className="w-12" aria-hidden="true" />
           )}
         </div>
 

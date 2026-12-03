@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+import Image from 'next/image'
 import { MessageCircle, Trash2, ArrowLeft, CalendarDays } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatPrice } from '@/shared/utils/format-price'
@@ -32,49 +34,58 @@ export function CartPage({
         {isEmpty ? (
           <EmptyState />
         ) : (
-          <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
-            {/* Left — items */}
-            <div>
-              <div className="mb-6 flex items-center justify-between">
-                <h2 className="font-display text-display-md font-semibold text-cocoa">
-                  Your Order
-                </h2>
-                <button
-                  type="button"
-                  onClick={onClearCart}
-                  className="flex items-center gap-1.5 text-body-sm text-cocoa-soft transition-colors hover:text-error"
-                >
-                  <Trash2 size={14} />
-                  Clear cart
-                </button>
+          <>
+            <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
+              {/* Left — items */}
+              <div>
+                <div className="mb-6 flex items-center justify-between">
+                  <h2 className="font-display text-display-md font-semibold text-cocoa">
+                    Your Order
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={onClearCart}
+                    className="flex items-center gap-1.5 text-body-sm text-cocoa-soft transition-colors hover:text-error"
+                  >
+                    <Trash2 size={14} />
+                    Clear cart
+                  </button>
+                </div>
+                <ul className="flex flex-col gap-4" role="list">
+                  {items.map((item) => (
+                    <li key={item.cartItemId}>
+                      <CartItemCard
+                        item={item}
+                        onUpdateQuantity={onUpdateQuantity}
+                        onRemove={onRemoveItem}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="flex flex-col gap-4" role="list">
-                {items.map((item) => (
-                  <li key={item.cartItemId}>
-                    <CartItemCard
-                      item={item}
-                      onUpdateQuantity={onUpdateQuantity}
-                      onRemove={onRemoveItem}
-                    />
-                  </li>
-                ))}
-              </ul>
+
+              {/* Right — summary */}
+              <div className="lg:self-start">
+                <OrderSummary
+                  items={items}
+                  summary={summary}
+                  onChangeDateClick={onChangeDateClick}
+                />
+              </div>
             </div>
 
-            {/* Right — summary */}
-            <div className="lg:self-start">
-              <OrderSummary
-                items={items}
-                summary={summary}
-                onChangeDateClick={onChangeDateClick}
-              />
-            </div>
-          </div>
+            {/* Thank-you card — taped to the page at the very bottom */}
+            <ThankyouCard />
+          </>
         )}
       </div>
     </section>
   )
 }
+
+// ---------------------------------------------------------------------------
+// Order summary (owns delivery-detail inputs + WhatsApp URL)
+// ---------------------------------------------------------------------------
 
 function OrderSummary({
   items,
@@ -85,11 +96,16 @@ function OrderSummary({
   summary: CartSummary
   onChangeDateClick?: () => void
 }) {
+  const [address, setAddress] = useState('')
+  const [preferredTime, setPreferredTime] = useState('')
+
   const pieceWord = summary.totalPieces === 1 ? 'piece' : 'pieces'
   const waUrl = buildWhatsAppUrl({
     items,
     subtotalInCents: summary.subtotalInCents,
     deliveryDate: summary.deliveryDate,
+    address: address.trim() || undefined,
+    preferredTime: preferredTime.trim() || undefined,
   })
 
   const formattedDate = summary.deliveryDate
@@ -158,6 +174,53 @@ function OrderSummary({
         </button>
       </div>
 
+      {/* Delivery details — required for all payment methods */}
+      <div className="mb-5 space-y-3 border-b border-cocoa/10 pb-5">
+        <p className="text-label font-semibold uppercase tracking-wide text-cocoa">
+          Delivery Details
+        </p>
+        <div>
+          <label
+            htmlFor="delivery-address"
+            className="mb-1 block text-body-sm font-semibold text-cocoa"
+          >
+            Delivery Address
+          </label>
+          <input
+            id="delivery-address"
+            type="text"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Street + house number"
+            className={cn(
+              'w-full rounded-badge border border-cocoa/15 bg-white px-3 py-2',
+              'text-body-sm text-cocoa placeholder:text-cocoa-soft/50',
+              'transition-colors focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal',
+            )}
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="preferred-time"
+            className="mb-1 block text-body-sm font-semibold text-cocoa"
+          >
+            Preferred Delivery Time
+          </label>
+          <input
+            id="preferred-time"
+            type="text"
+            value={preferredTime}
+            onChange={(e) => setPreferredTime(e.target.value)}
+            placeholder="e.g. Morning, 2:00 PM, Afternoon…"
+            className={cn(
+              'w-full rounded-badge border border-cocoa/15 bg-white px-3 py-2',
+              'text-body-sm text-cocoa placeholder:text-cocoa-soft/50',
+              'transition-colors focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal',
+            )}
+          />
+        </div>
+      </div>
+
       {/* WhatsApp order button */}
       <a
         href={waUrl}
@@ -192,6 +255,61 @@ function OrderSummary({
     </div>
   )
 }
+
+// ---------------------------------------------------------------------------
+// Thank-you card — taped to the bottom of the checkout
+// ---------------------------------------------------------------------------
+
+function ThankyouCard() {
+  return (
+    <div className="mt-20 flex flex-col items-center pb-16 pt-6">
+      {/* Container: positioned relative for tape strips */}
+      <div className="relative">
+        {/* Tape strip — left */}
+        <div
+          aria-hidden="true"
+          className="absolute z-10 h-9 w-20 -rotate-[6deg]"
+          style={{
+            top: '-1rem',
+            left: '18%',
+            background: 'rgba(252, 240, 185, 0.90)',
+            boxShadow: '0 2px 5px rgba(0,0,0,0.14)',
+            backgroundImage:
+              'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 6px)',
+          }}
+        />
+        {/* Tape strip — right */}
+        <div
+          aria-hidden="true"
+          className="absolute z-10 h-9 w-20 rotate-[6deg]"
+          style={{
+            top: '-1rem',
+            right: '18%',
+            background: 'rgba(252, 240, 185, 0.90)',
+            boxShadow: '0 2px 5px rgba(0,0,0,0.14)',
+            backgroundImage:
+              'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 6px)',
+          }}
+        />
+
+        {/* Card — slightly tilted, big, centered */}
+        <div className="-rotate-[4deg]">
+          <Image
+            src="/media/card.png"
+            alt="Sunday Swirls thank-you card — included with every order"
+            width={400}
+            height={300}
+            className="rounded-xl shadow-2xl"
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Empty state
+// ---------------------------------------------------------------------------
 
 function EmptyState() {
   return (

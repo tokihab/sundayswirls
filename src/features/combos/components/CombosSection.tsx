@@ -188,6 +188,7 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
                 selections={getUserSelections(activeComboId)}
                 onSelectFlavour={handleSelectFlavour}
                 onReset={handleReset}
+                onClose={() => setActiveComboId(null)}
                 currentStep={currentStep}
               />
             )}

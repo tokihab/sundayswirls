@@ -209,14 +209,6 @@ export function OrderInfoSection() {
               <p className="mt-3 text-center text-body-sm text-cocoa/50">
                 Secure checkout powered by Stripe
               </p>
-
-              <Image
-                src={MEDIA.card}
-                alt="Sunday Swirls thank-you card included with every order"
-                width={160}
-                height={120}
-                className="mx-auto mt-6 rounded-badge object-cover"
-              />
             </div>
           </div>
 

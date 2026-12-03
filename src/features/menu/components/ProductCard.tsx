@@ -105,7 +105,8 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
         </p>
 
         {/* Row 2: ingredients link (left) + price chip (right) */}
-        <div className="relative mt-2 flex items-center justify-between gap-2">
+        {/* pr-10 reserves space so the absolute + button doesn't overlay the chip */}
+        <div className="relative mt-2 flex items-center justify-between gap-2 pr-10">
           {/* Ingredients trigger */}
           <button
             ref={triggerRef}

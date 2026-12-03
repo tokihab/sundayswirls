@@ -83,7 +83,7 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
       variants={animated ? cardVariants : undefined}
     >
       {/* ── Stacked composition ───────────────────────────────── */}
-      <div className="relative mx-auto aspect-square w-[220px] sm:w-[280px] lg:w-[320px]">
+      <div className="relative mx-auto aspect-square w-[185px] sm:w-[235px] lg:w-[270px]">
 
         {/* Bottom layer: lace doily image */}
         <motion.div
@@ -99,43 +99,60 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
           />
         </motion.div>
 
-        {/* Top layer: product image, circular crop centred on the doily */}
+        {/* Top layer: product image, circular crop with thick cartoon outline */}
         <motion.div
-          className="absolute inset-[12%] overflow-hidden rounded-full shadow-float"
+          className="absolute inset-[12%] rounded-full"
+          style={{ boxShadow: '0 0 0 4px #1a1a1a, 0 6px 22px rgba(0,0,0,0.28)' }}
           variants={animated ? imageVariants : undefined}
         >
-          <Image
-            src={image}
-            alt=""
-            fill
-            className="object-cover"
-            sizes="(max-width: 640px) 150px, (max-width: 1024px) 190px, 218px"
-          />
+          <div className="relative h-full w-full overflow-hidden rounded-full">
+            <Image
+              src={image}
+              alt=""
+              fill
+              className="object-cover"
+              sizes="(max-width: 640px) 150px, (max-width: 1024px) 190px, 218px"
+            />
+          </div>
         </motion.div>
       </div>
 
       {/* ── SVG curved name text ──────────────────────────────── */}
-      {/* Visible text arcs above a subtle upward curve (Gabe's Cookies style). */}
       <svg
-        width="260"
-        height="60"
-        viewBox="0 0 260 60"
+        width="240"
+        height="55"
+        viewBox="0 0 240 55"
         aria-hidden="true"
         className="mt-1"
       >
         <defs>
-          <path id={`curve-${id}`} d="M 10,55 Q 130,5 250,55" />
+          <path id={`curve-${id}`} d="M 10,50 Q 120,5 230,50" />
         </defs>
-        <text
-          style={{ fontFamily: 'var(--font-pacifico)' }}
-          fontSize="21"
-          fill="#3D2416"
-          textAnchor="middle"
-        >
-          <textPath href={`#curve-${id}`} startOffset="50%">
-            {name}
-          </textPath>
-        </text>
+            {/* Outline stroke (behind) */}
+            <text
+              style={{ fontFamily: 'var(--font-pacifico)' }}
+              fontSize="18"
+              fill="none"
+              stroke="#1a1a1a"
+              strokeWidth="5"
+              strokeLinejoin="round"
+              textAnchor="middle"
+            >
+              <textPath href={`#curve-${id}`} startOffset="50%">
+                {name}
+              </textPath>
+            </text>
+            {/* Fill text on top */}
+            <text
+              style={{ fontFamily: 'var(--font-pacifico)' }}
+              fontSize="18"
+              fill="#3D2416"
+              textAnchor="middle"
+            >
+              <textPath href={`#curve-${id}`} startOffset="50%">
+                {name}
+              </textPath>
+            </text>
       </svg>
     </motion.button>
   )
