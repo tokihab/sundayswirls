@@ -1,13 +1,18 @@
 import Image from 'next/image'
 import { Instagram } from 'lucide-react'
 
+// 3 stickers on each side, spread apart vertically so none overlap.
+// top-/bottom-negative percentages push stickers outside the container's
+// padding zone, giving them more room to breathe.
 const STICKERS = [
-  { src: '/media/sticker-0.png',  size: 165, className: 'top-0 left-[8%] -rotate-12' },
-  { src: '/media/sticker-2.png',  size: 138, className: 'top-[5%] right-[10%] rotate-[15deg]' },
-  { src: '/media/sticker-4.png',  size: 115, className: 'top-1/2 left-[2%] -translate-y-1/2 -rotate-[8deg]' },
-  { src: '/media/sticker-7.png',  size: 150, className: 'top-[40%] right-[3%] rotate-[10deg]' },
-  { src: '/media/sticker-9.png',  size: 143, className: 'bottom-0 left-[12%] rotate-[20deg]' },
-  { src: '/media/sticker-11.png', size: 128, className: 'bottom-[5%] right-[15%] -rotate-[15deg]' },
+  // Left column — widely spaced top / middle / bottom
+  { src: '/media/sticker-0.png',  size: 165, className: 'top-[-22%] left-[1%]  -rotate-[14deg]' },
+  { src: '/media/sticker-4.png',  size: 115, className: 'top-1/2 left-[-4%] -translate-y-1/2 -rotate-[8deg]' },
+  { src: '/media/sticker-9.png',  size: 143, className: 'bottom-[-22%] left-[16%] rotate-[18deg]' },
+  // Right column — widely spaced top / middle / bottom
+  { src: '/media/sticker-2.png',  size: 138, className: 'top-[-20%] right-[3%]  rotate-[13deg]' },
+  { src: '/media/sticker-7.png',  size: 150, className: 'top-1/2 right-[-3%] -translate-y-1/2 rotate-[8deg]' },
+  { src: '/media/sticker-11.png', size: 128, className: 'bottom-[-20%] right-[18%] -rotate-[14deg]' },
 ]
 
 export function SocialSection() {
@@ -21,9 +26,8 @@ export function SocialSection() {
           @sundayswirls.enschede
         </p>
 
-        {/* Sticker-scattered CTA area */}
-        <div className="relative mx-auto mt-10 max-w-2xl py-20">
-          {/* Decorative stickers */}
+        {/* Sticker-scattered CTA area — py-32 gives enough vertical room */}
+        <div className="relative mx-auto mt-10 max-w-2xl py-32">
           {STICKERS.map((sticker) => (
             <Image
               key={sticker.src}

@@ -66,11 +66,11 @@ const BURST_ITEMS: BurstSprite[] = [
   { id:  9, src: P1, tx: -186, ty: -107, rotStart:  130, rotEnd:  220, scale: 0.70, mirror: false, delay: 0.13, driftY: 5, curveAmount: 72, finalOpacity: 0.72 },
   { id: 10, src: P3, tx:    0, ty: -215, rotStart:  190, rotEnd:  280, scale: 0.68, mirror: true,  delay: 0.05, driftY: 4, curveAmount: 75, finalOpacity: 0.76 },
   { id: 11, src: P5, tx:  186, ty: -107, rotStart:  250, rotEnd:  340, scale: 0.72, mirror: false, delay: 0.08, driftY: 3, curveAmount: 72, finalOpacity: 0.72 },
-  // ── Outer accents: 4 petals at 15°, 105°, 195°, 285° ───────────────────
-  { id: 12, src: P3, tx:  256, ty:   69, rotStart:  -65, rotEnd:   25, scale: 0.47, mirror: false, delay: 0.15, driftY: 5, curveAmount: 85, finalOpacity: 0.50 },
-  { id: 13, src: P6, tx:  -69, ty:  256, rotStart:   25, rotEnd:  115, scale: 0.46, mirror: true,  delay: 0.17, driftY: 4, curveAmount: 83, finalOpacity: 0.48 },
-  { id: 14, src: P1, tx: -256, ty:  -69, rotStart:  115, rotEnd:  205, scale: 0.47, mirror: false, delay: 0.16, driftY: 3, curveAmount: 85, finalOpacity: 0.50 },
-  { id: 15, src: P4, tx:   69, ty: -256, rotStart:  205, rotEnd:  295, scale: 0.46, mirror: true,  delay: 0.18, driftY: 5, curveAmount: 83, finalOpacity: 0.48 },
+  // ── Outer accents: 4 petals at 15°, 105°, 195°, 285° — R=200 to stay clear of navbar ──
+  { id: 12, src: P3, tx:  193, ty:   52, rotStart:  -65, rotEnd:   25, scale: 0.47, mirror: false, delay: 0.15, driftY: 5, curveAmount: 75, finalOpacity: 0.50 },
+  { id: 13, src: P6, tx:  -52, ty:  193, rotStart:   25, rotEnd:  115, scale: 0.46, mirror: true,  delay: 0.17, driftY: 4, curveAmount: 73, finalOpacity: 0.48 },
+  { id: 14, src: P1, tx: -193, ty:  -52, rotStart:  115, rotEnd:  205, scale: 0.47, mirror: false, delay: 0.16, driftY: 3, curveAmount: 75, finalOpacity: 0.50 },
+  { id: 15, src: P4, tx:   52, ty: -193, rotStart:  205, rotEnd:  295, scale: 0.46, mirror: true,  delay: 0.18, driftY: 5, curveAmount: 73, finalOpacity: 0.48 },
 ]
 
 /**

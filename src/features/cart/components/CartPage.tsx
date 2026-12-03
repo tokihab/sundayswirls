@@ -84,7 +84,7 @@ export function CartPage({
 }
 
 // ---------------------------------------------------------------------------
-// Order summary (owns delivery-detail inputs + WhatsApp URL)
+// Order summary — owns delivery fields + WhatsApp validation
 // ---------------------------------------------------------------------------
 
 function OrderSummary({
@@ -98,8 +98,15 @@ function OrderSummary({
 }) {
   const [address, setAddress] = useState('')
   const [preferredTime, setPreferredTime] = useState('')
+  /** Set true when user attempts to order with empty required fields. */
+  const [showValidation, setShowValidation] = useState(false)
+
+  const addressMissing = !address.trim()
+  const timeMissing    = !preferredTime.trim()
+  const isValid        = !addressMissing && !timeMissing
 
   const pieceWord = summary.totalPieces === 1 ? 'piece' : 'pieces'
+
   const waUrl = buildWhatsAppUrl({
     items,
     subtotalInCents: summary.subtotalInCents,
@@ -116,6 +123,20 @@ function OrderSummary({
       })
     : null
 
+  /** Validates required fields before opening WhatsApp. */
+  function handleWhatsAppOrder() {
+    if (!isValid) {
+      setShowValidation(true)
+      return
+    }
+    window.open(waUrl, '_blank', 'noopener,noreferrer')
+  }
+
+  /** Clear validation state whenever user edits a field. */
+  function clearValidation() {
+    if (showValidation) setShowValidation(false)
+  }
+
   return (
     <div className="sticky top-24 rounded-card bg-paper p-6">
       <h3 className="mb-4 font-display text-display-sm font-semibold text-cocoa">
@@ -123,7 +144,8 @@ function OrderSummary({
       </h3>
 
       <p className="mb-4 text-body-sm text-cocoa-soft">
-        {summary.itemCount} item{summary.itemCount !== 1 ? 's' : ''} ({summary.totalPieces} {pieceWord})
+        {summary.itemCount} item{summary.itemCount !== 1 ? 's' : ''} ({summary.totalPieces}{' '}
+        {pieceWord})
       </p>
 
       {/* Line items */}
@@ -174,67 +196,96 @@ function OrderSummary({
         </button>
       </div>
 
-      {/* Delivery details — required for all payment methods */}
+      {/* ── Required delivery details — all payment methods ───────── */}
       <div className="mb-5 space-y-3 border-b border-cocoa/10 pb-5">
         <p className="text-label font-semibold uppercase tracking-wide text-cocoa">
           Delivery Details
+          <span className="ml-1 text-coral" aria-hidden="true">*</span>
         </p>
+
+        {/* Address */}
         <div>
           <label
             htmlFor="delivery-address"
             className="mb-1 block text-body-sm font-semibold text-cocoa"
           >
             Delivery Address
+            <span className="ml-1 text-coral" aria-hidden="true">*</span>
           </label>
           <input
             id="delivery-address"
             type="text"
             value={address}
-            onChange={(e) => setAddress(e.target.value)}
+            required
+            aria-required="true"
+            aria-invalid={showValidation && addressMissing ? 'true' : undefined}
+            onChange={(e) => { setAddress(e.target.value); clearValidation() }}
             placeholder="Street + house number"
             className={cn(
-              'w-full rounded-badge border border-cocoa/15 bg-white px-3 py-2',
+              'w-full rounded-badge border bg-white px-3 py-2',
               'text-body-sm text-cocoa placeholder:text-cocoa-soft/50',
-              'transition-colors focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal',
+              'transition-colors focus:outline-none focus:ring-1',
+              showValidation && addressMissing
+                ? 'border-coral focus:border-coral focus:ring-coral'
+                : 'border-cocoa/15 focus:border-teal focus:ring-teal',
             )}
           />
+          {showValidation && addressMissing && (
+            <p className="mt-1 text-label text-coral" role="alert">
+              Please enter your delivery address.
+            </p>
+          )}
         </div>
+
+        {/* Preferred delivery time */}
         <div>
           <label
             htmlFor="preferred-time"
             className="mb-1 block text-body-sm font-semibold text-cocoa"
           >
             Preferred Delivery Time
+            <span className="ml-1 text-coral" aria-hidden="true">*</span>
           </label>
           <input
             id="preferred-time"
             type="text"
             value={preferredTime}
-            onChange={(e) => setPreferredTime(e.target.value)}
+            required
+            aria-required="true"
+            aria-invalid={showValidation && timeMissing ? 'true' : undefined}
+            onChange={(e) => { setPreferredTime(e.target.value); clearValidation() }}
             placeholder="e.g. Morning, 2:00 PM, Afternoon…"
             className={cn(
-              'w-full rounded-badge border border-cocoa/15 bg-white px-3 py-2',
+              'w-full rounded-badge border bg-white px-3 py-2',
               'text-body-sm text-cocoa placeholder:text-cocoa-soft/50',
-              'transition-colors focus:border-teal focus:outline-none focus:ring-1 focus:ring-teal',
+              'transition-colors focus:outline-none focus:ring-1',
+              showValidation && timeMissing
+                ? 'border-coral focus:border-coral focus:ring-coral'
+                : 'border-cocoa/15 focus:border-teal focus:ring-teal',
             )}
           />
+          {showValidation && timeMissing && (
+            <p className="mt-1 text-label text-coral" role="alert">
+              Please enter your preferred delivery time.
+            </p>
+          )}
         </div>
       </div>
 
-      {/* WhatsApp order button */}
-      <a
-        href={waUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+      {/* WhatsApp order button — validates required fields before opening */}
+      <button
+        type="button"
+        onClick={handleWhatsAppOrder}
         className={cn(
           'mb-3 flex w-full items-center justify-center gap-2 rounded-pill py-3.5',
-          'bg-[#25D366] text-white font-body text-body-md font-semibold',
-          'transition-opacity hover:opacity-90 shadow-card',
+          'bg-[#25D366] font-body text-body-md font-semibold text-white shadow-card',
+          'transition-opacity',
+          isValid ? 'hover:opacity-90' : 'opacity-70',
         )}
       >
         <MessageCircle className="h-5 w-5" />
         Order via WhatsApp
-      </a>
+      </button>
 
       <p className="mb-4 text-center text-label text-cocoa-soft">
         Opens WhatsApp with your order details
@@ -263,7 +314,6 @@ function OrderSummary({
 function ThankyouCard() {
   return (
     <div className="mt-20 flex flex-col items-center pb-16 pt-6">
-      {/* Container: positioned relative for tape strips */}
       <div className="relative">
         {/* Tape strip — left */}
         <div
@@ -291,8 +341,7 @@ function ThankyouCard() {
               'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 6px)',
           }}
         />
-
-        {/* Card — slightly tilted, big, centered */}
+        {/* Card — slightly tilted */}
         <div className="-rotate-[4deg]">
           <Image
             src="/media/card.png"
