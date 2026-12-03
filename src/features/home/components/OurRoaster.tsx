@@ -83,7 +83,7 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
       variants={animated ? cardVariants : undefined}
     >
       {/* ── Stacked composition ───────────────────────────────── */}
-      <div className="relative mx-auto aspect-square w-[160px] sm:w-[200px] lg:w-[220px]">
+      <div className="relative mx-auto aspect-square w-[220px] sm:w-[280px] lg:w-[320px]">
 
         {/* Bottom layer: lace doily image */}
         <motion.div
@@ -95,7 +95,7 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
             alt=""
             fill
             className="object-contain"
-            sizes="(max-width: 640px) 160px, (max-width: 1024px) 200px, 220px"
+            sizes="(max-width: 640px) 220px, (max-width: 1024px) 280px, 320px"
           />
         </motion.div>
 
@@ -109,7 +109,7 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
             alt=""
             fill
             className="object-cover"
-            sizes="(max-width: 640px) 109px, (max-width: 1024px) 136px, 150px"
+            sizes="(max-width: 640px) 150px, (max-width: 1024px) 190px, 218px"
           />
         </motion.div>
       </div>
@@ -117,18 +117,18 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
       {/* ── SVG curved name text ──────────────────────────────── */}
       {/* Visible text arcs above a subtle upward curve (Gabe's Cookies style). */}
       <svg
-        width="200"
-        height="50"
-        viewBox="0 0 200 50"
+        width="260"
+        height="60"
+        viewBox="0 0 260 60"
         aria-hidden="true"
         className="mt-1"
       >
         <defs>
-          <path id={`curve-${id}`} d="M 10,45 Q 100,5 190,45" />
+          <path id={`curve-${id}`} d="M 10,55 Q 130,5 250,55" />
         </defs>
         <text
           style={{ fontFamily: 'var(--font-pacifico)' }}
-          fontSize="14"
+          fontSize="21"
           fill="#3D2416"
           textAnchor="middle"
         >

@@ -1,5 +1,16 @@
 import type { Product } from '../types/product.types'
 
+/**
+ * Sunday Swirls product catalogue — source of truth: §0 of spec.
+ * Only the 4 products that have box photos are listed.
+ * Removed: Apple Cinnamon Rolls, Monkey Bites, Pecan Salted Caramel.
+ *
+ * Box photo mapping (renamed by the owner):
+ *   original box (1).png → Original Cinnamon Rolls
+ *   strawberry box (2).png → Strawberry Rolls
+ *   choclate box (3).png → Chocolate Rolls
+ *   bishouff lotus box (4).png → Biscoff Cinnamon Rolls
+ */
 export const products: Product[] = [
   {
     id: 'original-cinnamon-rolls',
@@ -8,82 +19,12 @@ export const products: Product[] = [
     categoryId: 'main-dishes',
     priceInCents: 1400,
     quantity: 4,
-    image: '/images/products/original-rolls.jpeg',
+    image: '/media/box-1.png',
     hasRealImage: true,
     isPremium: false,
     premiumSurchargeInCents: 0,
     isAvailable: true,
     sortOrder: 1,
-  },
-  {
-    id: 'pecan-salted-caramel',
-    name: 'Pecan Salted Caramel',
-    description: null,
-    categoryId: 'main-dishes',
-    priceInCents: 1800,
-    quantity: 4,
-    image: '/images/products/pecan-rolls.jpeg',
-    hasRealImage: true,
-    isPremium: true,
-    premiumSurchargeInCents: 100,
-    isAvailable: true,
-    sortOrder: 2,
-  },
-  {
-    id: 'apple-cinnamon-rolls',
-    name: 'Apple Cinnamon Rolls',
-    description: null,
-    categoryId: 'main-dishes',
-    priceInCents: 1800,
-    quantity: 4,
-    image: '/images/products/original-plate.jpeg',
-    hasRealImage: true,
-    isPremium: true,
-    premiumSurchargeInCents: 100,
-    isAvailable: true,
-    sortOrder: 3,
-  },
-  {
-    id: 'chocolate-rolls',
-    name: 'Chocolate Rolls',
-    description: null,
-    categoryId: 'main-dishes',
-    priceInCents: 1600,
-    quantity: 4,
-    image: '/images/products/chocolate-rolls.jpeg',
-    hasRealImage: true,
-    isPremium: false,
-    premiumSurchargeInCents: 0,
-    isAvailable: true,
-    sortOrder: 4,
-  },
-  {
-    id: 'biscoff-cinnamon-rolls',
-    name: 'Biscoff Cinnamon Rolls',
-    description: null,
-    categoryId: 'main-dishes',
-    priceInCents: 1600,
-    quantity: 4,
-    image: '/images/products/caramel-mix.jpeg',
-    hasRealImage: true,
-    isPremium: false,
-    premiumSurchargeInCents: 0,
-    isAvailable: true,
-    sortOrder: 5,
-  },
-  {
-    id: 'monkey-bites',
-    name: 'Monkey Bites',
-    description: null,
-    categoryId: 'main-dishes',
-    priceInCents: 1200,
-    quantity: 8,
-    image: null,
-    hasRealImage: false,
-    isPremium: false,
-    premiumSurchargeInCents: 0,
-    isAvailable: true,
-    sortOrder: 6,
   },
   {
     id: 'strawberry-rolls',
@@ -93,12 +34,40 @@ export const products: Product[] = [
     categoryId: 'main-dishes',
     priceInCents: 1800,
     quantity: 4,
-    image: '/images/products/strawberry-rolls.jpeg',
+    image: '/media/box-2.png',
     hasRealImage: true,
     isPremium: true,
     premiumSurchargeInCents: 100,
     isAvailable: true,
-    sortOrder: 7,
+    sortOrder: 2,
+  },
+  {
+    id: 'chocolate-rolls',
+    name: 'Chocolate Rolls',
+    description: null,
+    categoryId: 'main-dishes',
+    priceInCents: 1600,
+    quantity: 4,
+    image: '/media/box-3.png',
+    hasRealImage: true,
+    isPremium: false,
+    premiumSurchargeInCents: 0,
+    isAvailable: true,
+    sortOrder: 3,
+  },
+  {
+    id: 'biscoff-cinnamon-rolls',
+    name: 'Biscoff Cinnamon Rolls',
+    description: null,
+    categoryId: 'main-dishes',
+    priceInCents: 1600,
+    quantity: 4,
+    image: '/media/box-4.png',
+    hasRealImage: true,
+    isPremium: false,
+    premiumSurchargeInCents: 0,
+    isAvailable: true,
+    sortOrder: 4,
   },
 ]
 
@@ -113,7 +82,5 @@ export function getProductsByCategory(categoryId: string): Product[] {
 }
 
 export function getComboEligibleProducts(): Product[] {
-  return products.filter(
-    (p) => p.categoryId === 'main-dishes' && p.id !== 'monkey-bites' && p.isAvailable,
-  )
+  return products.filter((p) => p.categoryId === 'main-dishes' && p.isAvailable)
 }

@@ -1,4 +1,5 @@
 import { VideoBackground } from '@/shared/components/ui/VideoBackground'
+import Image from 'next/image'
 import { MEDIA } from '@/shared/constants/assets'
 
 /**
@@ -15,7 +16,7 @@ export function BrandStory() {
     <section id="story">
       {/* ── Video heading band ───────────────────────────────────────────── */}
       <VideoBackground
-        src={MEDIA.videoStory}
+        src={MEDIA.videoOrder}
         className="h-[40vh] min-h-[260px]"
         overlayClassName="bg-gradient-to-b from-cocoa/70 to-cocoa/50"
       >
@@ -30,12 +31,15 @@ export function BrandStory() {
       </VideoBackground>
 
       {/* ── Founder biography — solid background for readability ─────────── */}
-      <div className="bg-paper py-section-md lg:py-section-lg">
+      <div className="relative bg-paper pt-6 pb-section-md lg:pt-8 lg:pb-section-lg overflow-hidden">
+        {/* Decorative stickers */}
+        <Image src={MEDIA.sticker0} alt="" width={90} height={90} className="pointer-events-none absolute -right-4 top-16 rotate-[10deg] opacity-40 hidden lg:block" aria-hidden="true" />
+        <Image src={MEDIA.sticker11} alt="" width={70} height={70} className="pointer-events-none absolute left-8 bottom-24 rotate-[-8deg] opacity-40 hidden lg:block" aria-hidden="true" />
         <div className="section-narrow">
           {/* Decorative swirl divider */}
           <svg
             viewBox="0 0 200 20"
-            className="mx-auto mb-8 w-32 opacity-30"
+            className="mx-auto mb-4 w-32 opacity-30"
             aria-hidden="true"
           >
             <path

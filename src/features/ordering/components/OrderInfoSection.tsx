@@ -5,6 +5,7 @@ import {
   Truck,
   MessageCircle,
   ExternalLink,
+  CreditCard,
   Clock,
   MapPin,
   Info,
@@ -81,7 +82,7 @@ export function OrderInfoSection() {
     <section id="ordering">
       {/* ── Video heading band ─────────────────────────────────────────── */}
       <VideoBackground
-        src={MEDIA.videoOrder}
+        src={MEDIA.videoStory}
         className="h-[35vh] min-h-[220px]"
       >
         <div className="px-4 text-center">
@@ -103,7 +104,7 @@ export function OrderInfoSection() {
           </div>
 
           {/* Two-track ordering cards */}
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
 
             {/* ── Option A: WhatsApp ──────────────────────────────────── */}
             <div className="rounded-card border border-cocoa/10 bg-white p-6 md:p-8">
@@ -128,15 +129,6 @@ export function OrderInfoSection() {
                   </li>
                 ))}
               </ol>
-
-              {/* Thank-you card preview */}
-              <Image
-                src={MEDIA.card}
-                alt="Sunday Swirls thank-you card included with every order"
-                width={160}
-                height={120}
-                className="mt-6 rounded-badge object-cover"
-              />
 
               <a
                 href={whatsappUrl}
@@ -187,6 +179,44 @@ export function OrderInfoSection() {
               <p className="mt-2 text-body-sm text-cocoa/40 italic">
                 Delivery fees: details coming soon.
               </p>
+            </div>
+
+            {/* ── Option C: Pay with Link ──────────────────────────── */}
+            <div className="rounded-card border border-cocoa/10 bg-white p-6 md:p-8">
+              <div className="mb-5 flex items-center gap-3">
+                <CreditCard
+                  className="h-6 w-6 shrink-0 text-[#00CC66]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+                <h3 className="font-display text-display-sm font-bold text-cocoa">
+                  Option C — Pay with Link
+                </h3>
+              </div>
+
+              <p className="text-body-md text-cocoa-soft">
+                Pay securely via Stripe Link — a fast, one-click checkout
+                experience.
+              </p>
+
+              <a
+                href="#"
+                className="mt-6 flex w-full items-center justify-center rounded-pill bg-[#00CC66] px-6 py-3.5 font-display text-label font-bold text-white transition-colors hover:bg-[#00B359] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00CC66] focus-visible:ring-offset-2"
+              >
+                Pay with ▶ Link
+              </a>
+
+              <p className="mt-3 text-center text-body-sm text-cocoa/50">
+                Secure checkout powered by Stripe
+              </p>
+
+              <Image
+                src={MEDIA.card}
+                alt="Sunday Swirls thank-you card included with every order"
+                width={160}
+                height={120}
+                className="mx-auto mt-6 rounded-badge object-cover"
+              />
             </div>
           </div>
 

@@ -110,12 +110,12 @@ describe('calculateComboSurcharge', () => {
     expect(calculateComboSurcharge(bakeryDuo, selections)).toBe(0)
   })
 
-  it('returns correct surcharge for premium selections (Pecan = 100 cents per roll)', () => {
-    // Pecan: isPremium=true, premiumSurchargeInCents=100
-    // 4 Pecan × 100 cents = 400 cents
+  it('returns correct surcharge for premium selections (Strawberry = 100 cents per roll)', () => {
+    // Strawberry: isPremium=true, premiumSurchargeInCents=100
+    // 4 Strawberry × 100 cents = 400 cents
     const selections: ComboSlotSelection[] = [
       { slotId: 'duo-signature', productId: 'original-cinnamon-rolls', quantity: 4 },
-      { slotId: 'duo-choice',    productId: 'pecan-salted-caramel',    quantity: 4 },
+      { slotId: 'duo-choice',    productId: 'strawberry-rolls',        quantity: 4 },
     ]
 
     expect(calculateComboSurcharge(bakeryDuo, selections)).toBe(400)
@@ -123,13 +123,13 @@ describe('calculateComboSurcharge', () => {
 
   it('returns correct surcharge for Sweet Celebration with premium patches', () => {
     // Strawberry (premium, 100 cents) × 4 = 400
-    // Pecan (premium, 100 cents) × 4 = 400
+    // Strawberry (premium, 100 cents) × 4 = 400
     // Original (not premium) × 4 = 0
     // Total surcharge = 800
     const selections: ComboSlotSelection[] = [
       { slotId: 'celebration-patch-1', productId: 'strawberry-rolls',         quantity: 4 },
-      { slotId: 'celebration-patch-2', productId: 'pecan-salted-caramel',      quantity: 4 },
-      { slotId: 'celebration-patch-3', productId: 'original-cinnamon-rolls',   quantity: 4 },
+      { slotId: 'celebration-patch-2', productId: 'strawberry-rolls',         quantity: 4 },
+      { slotId: 'celebration-patch-3', productId: 'original-cinnamon-rolls',  quantity: 4 },
     ]
 
     expect(calculateComboSurcharge(sweetCelebration, selections)).toBe(800)
@@ -139,7 +139,7 @@ describe('calculateComboSurcharge', () => {
     const noPremiumCombo: ComboDefinition = { ...bakeryDuo, hasPremiumSurcharges: false }
     const selections: ComboSlotSelection[] = [
       { slotId: 'duo-signature', productId: 'original-cinnamon-rolls', quantity: 4 },
-      { slotId: 'duo-choice',    productId: 'pecan-salted-caramel',    quantity: 4 },
+      { slotId: 'duo-choice',    productId: 'strawberry-rolls',        quantity: 4 },
     ]
 
     expect(calculateComboSurcharge(noPremiumCombo, selections)).toBe(0)
@@ -153,11 +153,11 @@ describe('calculateComboSurcharge', () => {
 describe('calculateComboTotal', () => {
   it('equals base price + surcharge', () => {
     // Bakery Duo base = 2380 cents
-    // 4 Pecan × 100 cents = 400 surcharge
+    // 4 Strawberry × 100 cents = 400 surcharge
     // Total = 2780 cents
     const selections: ComboSlotSelection[] = [
       { slotId: 'duo-signature', productId: 'original-cinnamon-rolls', quantity: 4 },
-      { slotId: 'duo-choice',    productId: 'pecan-salted-caramel',    quantity: 4 },
+      { slotId: 'duo-choice',    productId: 'strawberry-rolls',        quantity: 4 },
     ]
 
     expect(calculateComboTotal(bakeryDuo, selections)).toBe(2780)

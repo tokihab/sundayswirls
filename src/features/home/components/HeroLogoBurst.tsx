@@ -2,21 +2,16 @@
 
 import Image from 'next/image'
 import { motion, useReducedMotion } from 'framer-motion'
+import { SPRITES } from '@/shared/constants/assets'
 
 /**
  * HeroLogoBurst
  *
- * Sprite strategy: PNG + mix-blend-mode:multiply
+ * Sprite strategy: Individual transparent PNGs
  * ─────────────────────────────────────────────
- * The vectorized logo SVG is a flat auto-trace with no semantic <g> groups,
- * so individual element extraction is not feasible. Instead, multiple copies
- * of the raster PNG logo are placed around the central emblem using
- * `mix-blend-mode: multiply`. On the cream (#FAF6EE) background this causes
- * white pixels to become invisible, leaving only the coloured botanical
- * elements (hibiscus, passionflower, cinnamon sticks, coconut, etc.) visible.
- * Each copy is clipped to a region of the logo using `object-position` +
- * `overflow: hidden`, scale is varied, some copies are mirrored with
- * `scaleX(-1)`, giving organic variety without image processing.
+ * Six cropped botanical sprites (hibiscus, passionflower, cinnamon, coconut,
+ * nutmeg, leaves) are each used 2–3 times at different scales and rotations
+ * around the central logo, creating an organic halo burst.
  *
  * All x/y/rotation/scale values come from a fixed table (not Math.random())
  * to prevent SSR/client hydration mismatches.
@@ -26,8 +21,10 @@ import { motion, useReducedMotion } from 'framer-motion'
  *   Layer 2 (z-2): central emblem (children prop)
  */
 
-interface Sprite {
+interface BurstSprite {
   id: number
+  /** Path to the sprite image */
+  src: string
   /** Final translation from center in px — desktop. Scales down on mobile. */
   tx: number
   ty: number
@@ -36,42 +33,39 @@ interface Sprite {
   /** Final rotation in degrees */
   rotEnd: number
   scale: number
-  /** Mirror with scaleX(-1) */
+  /** Mirror horizontally with scaleX(-1) */
   mirror: boolean
-  /** Which quadrant of the PNG to crop into view (percentage offset) */
-  cropX: number  // object-position x %
-  cropY: number  // object-position y %
-  delay: number  // animation stagger in s
+  delay: number
   /** Drift animation offset in px for ambient float */
   driftY: number
 }
 
-// Fixed table — no Math.random() at render time
-const SPRITES: Sprite[] = [
-  // top cluster (hibiscus area)
-  { id: 0,  tx:  -20, ty: -220, rotStart: -35, rotEnd:  20, scale: 0.7,  mirror: false, cropX: 20, cropY: 10, delay: 0.00, driftY: 4 },
-  { id: 1,  tx:   60, ty: -200, rotStart:  30, rotEnd: -15, scale: 0.55, mirror: true,  cropX: 30, cropY: 15, delay: 0.05, driftY: 3 },
-  // top-right (passionflower)
-  { id: 2,  tx:  180, ty: -150, rotStart:  25, rotEnd: -30, scale: 0.65, mirror: false, cropX: 65, cropY: 10, delay: 0.10, driftY: 5 },
-  { id: 3,  tx:  220, ty:  -60, rotStart: -20, rotEnd:  40, scale: 0.5,  mirror: true,  cropX: 70, cropY: 20, delay: 0.15, driftY: 3 },
-  // right side
-  { id: 4,  tx:  240, ty:   40, rotStart:  40, rotEnd: -20, scale: 0.6,  mirror: false, cropX: 75, cropY: 45, delay: 0.20, driftY: 4 },
-  { id: 5,  tx:  210, ty:  150, rotStart: -30, rotEnd:  25, scale: 0.72, mirror: true,  cropX: 70, cropY: 60, delay: 0.25, driftY: 3 },
-  // bottom-right (coconut area)
-  { id: 6,  tx:  130, ty:  220, rotStart:  20, rotEnd: -35, scale: 0.6,  mirror: false, cropX: 60, cropY: 70, delay: 0.30, driftY: 5 },
-  { id: 7,  tx:   30, ty:  240, rotStart: -40, rotEnd:  15, scale: 0.5,  mirror: true,  cropX: 50, cropY: 75, delay: 0.35, driftY: 4 },
-  // bottom-left (cinnamon sticks)
-  { id: 8,  tx:  -80, ty:  230, rotStart:  35, rotEnd: -20, scale: 0.68, mirror: false, cropX: 20, cropY: 70, delay: 0.40, driftY: 3 },
-  { id: 9,  tx: -170, ty:  180, rotStart: -25, rotEnd:  40, scale: 0.55, mirror: true,  cropX: 15, cropY: 60, delay: 0.45, driftY: 5 },
-  // left side
-  { id: 10, tx: -220, ty:   80, rotStart:  30, rotEnd: -25, scale: 0.62, mirror: false, cropX: 10, cropY: 45, delay: 0.50, driftY: 4 },
-  { id: 11, tx: -210, ty:  -30, rotStart: -20, rotEnd:  35, scale: 0.7,  mirror: true,  cropX: 10, cropY: 30, delay: 0.55, driftY: 3 },
-  // top-left (hibiscus leaves)
-  { id: 12, tx: -150, ty: -160, rotStart:  40, rotEnd: -15, scale: 0.58, mirror: false, cropX: 15, cropY: 15, delay: 0.60, driftY: 4 },
-  { id: 13, tx:  -60, ty: -210, rotStart: -30, rotEnd:  20, scale: 0.65, mirror: true,  cropX: 25, cropY: 10, delay: 0.65, driftY: 5 },
+// Fixed table — 16 sprites, each of the 6 botanicals used 2–3×
+const BURST_ITEMS: BurstSprite[] = [
+  // top cluster (12 o'clock)
+  { id: 0,  src: SPRITES.hibiscus,      tx:  -20, ty: -220, rotStart: -35, rotEnd:  20, scale: 0.70, mirror: false, delay: 0.00, driftY: 4 },
+  { id: 1,  src: SPRITES.passionflower, tx:   60, ty: -200, rotStart:  30, rotEnd: -15, scale: 0.55, mirror: true,  delay: 0.05, driftY: 3 },
+  // top-right (1–2 o'clock)
+  { id: 2,  src: SPRITES.cinnamon,      tx:  180, ty: -150, rotStart:  25, rotEnd: -30, scale: 0.65, mirror: false, delay: 0.10, driftY: 5 },
+  { id: 3,  src: SPRITES.coconut,       tx:  220, ty:  -60, rotStart: -20, rotEnd:  40, scale: 0.50, mirror: true,  delay: 0.15, driftY: 3 },
+  // right side (3–4 o'clock)
+  { id: 4,  src: SPRITES.nutmeg,        tx:  240, ty:   40, rotStart:  40, rotEnd: -20, scale: 0.60, mirror: false, delay: 0.20, driftY: 4 },
+  { id: 5,  src: SPRITES.leaves,        tx:  210, ty:  150, rotStart: -30, rotEnd:  25, scale: 0.72, mirror: true,  delay: 0.25, driftY: 3 },
+  // bottom-right (5 o'clock)
+  { id: 6,  src: SPRITES.hibiscus,      tx:  130, ty:  195, rotStart:  20, rotEnd: -35, scale: 0.55, mirror: false, delay: 0.30, driftY: 5 },
+  { id: 7,  src: SPRITES.passionflower, tx:   30, ty:  210, rotStart: -40, rotEnd:  15, scale: 0.48, mirror: true,  delay: 0.35, driftY: 4 },
+  // bottom-left (7 o'clock)
+  { id: 8,  src: SPRITES.cinnamon,      tx:  -80, ty:  210, rotStart:  35, rotEnd: -20, scale: 0.60, mirror: false, delay: 0.40, driftY: 3 },
+  { id: 9,  src: SPRITES.coconut,       tx: -170, ty:  160, rotStart: -25, rotEnd:  40, scale: 0.52, mirror: true,  delay: 0.45, driftY: 5 },
+  // left side (9 o'clock)
+  { id: 10, src: SPRITES.nutmeg,        tx: -220, ty:   80, rotStart:  30, rotEnd: -25, scale: 0.62, mirror: false, delay: 0.50, driftY: 4 },
+  { id: 11, src: SPRITES.leaves,        tx: -210, ty:  -30, rotStart: -20, rotEnd:  35, scale: 0.70, mirror: true,  delay: 0.55, driftY: 3 },
+  // top-left (10–11 o'clock)
+  { id: 12, src: SPRITES.hibiscus,      tx: -150, ty: -160, rotStart:  40, rotEnd: -15, scale: 0.58, mirror: false, delay: 0.60, driftY: 4 },
+  { id: 13, src: SPRITES.passionflower, tx:  -60, ty: -210, rotStart: -30, rotEnd:  20, scale: 0.65, mirror: true,  delay: 0.65, driftY: 5 },
   // extra far-out accents
-  { id: 14, tx:  280, ty: -100, rotStart:  15, rotEnd: -40, scale: 0.45, mirror: false, cropX: 60, cropY: 15, delay: 0.70, driftY: 3 },
-  { id: 15, tx: -260, ty: -100, rotStart: -40, rotEnd:  20, scale: 0.45, mirror: true,  cropX: 20, cropY: 15, delay: 0.75, driftY: 4 },
+  { id: 14, src: SPRITES.coconut,       tx:  280, ty: -100, rotStart:  15, rotEnd: -40, scale: 0.45, mirror: false, delay: 0.70, driftY: 3 },
+  { id: 15, src: SPRITES.leaves,        tx: -260, ty: -100, rotStart: -40, rotEnd:  20, scale: 0.45, mirror: true,  delay: 0.75, driftY: 4 },
 ]
 
 interface HeroLogoBurstProps {
@@ -80,7 +74,7 @@ interface HeroLogoBurstProps {
 
 export function HeroLogoBurst({ children }: HeroLogoBurstProps) {
   const prefersReducedMotion = useReducedMotion()
-  const SPRITE_SIZE = 160 // px — base size of each sprite crop window
+  const SPRITE_SIZE = 140 // px — base size of each sprite
 
   return (
     <div className="relative" style={{ width: 360, height: 360 }}>
@@ -90,13 +84,19 @@ export function HeroLogoBurst({ children }: HeroLogoBurstProps) {
         aria-hidden="true"
         style={{ zIndex: 1 }}
       >
-        {SPRITES.map((s) => {
-          const finalOpacity = Math.abs(s.ty) > 180 || Math.abs(s.tx) > 180 ? 0.38 : 0.78
+        {BURST_ITEMS.map((s) => {
+          // Fade distant sprites; extra-reduce sprites extending past 200px downward
+          // to avoid overlap with "Baked fresh, with love" text
+          let finalOpacity =
+            Math.abs(s.ty) > 180 || Math.abs(s.tx) > 180 ? 0.38 : 0.78
+          if (s.ty > 200) finalOpacity = 0.2
+
+          const mirrorX = s.mirror ? -1 : 1
 
           return (
             <motion.div
               key={s.id}
-              className="absolute overflow-hidden"
+              className="absolute"
               style={{
                 width: SPRITE_SIZE,
                 height: SPRITE_SIZE,
@@ -104,23 +104,31 @@ export function HeroLogoBurst({ children }: HeroLogoBurstProps) {
                 left: '50%',
                 marginTop: -SPRITE_SIZE / 2,
                 marginLeft: -SPRITE_SIZE / 2,
-                borderRadius: '50%',
               }}
               initial={
                 prefersReducedMotion
                   ? {
                       x: s.tx,
                       y: s.ty,
-                      scale: s.scale * (s.mirror ? -1 : 1),
+                      scaleX: s.scale * mirrorX,
+                      scaleY: s.scale,
                       opacity: finalOpacity,
                       rotate: s.rotEnd,
                     }
-                  : { x: 0, y: 0, scale: 0.1, opacity: 0, rotate: s.rotStart }
+                  : {
+                      x: 0,
+                      y: 0,
+                      scaleX: 0.1 * mirrorX,
+                      scaleY: 0.1,
+                      opacity: 0,
+                      rotate: s.rotStart,
+                    }
               }
               animate={{
                 x: s.tx,
                 y: s.ty,
-                scale: s.scale * (s.mirror ? -1 : 1),
+                scaleX: s.scale * mirrorX,
+                scaleY: s.scale,
                 opacity: finalOpacity,
                 rotate: s.rotEnd,
               }}
@@ -136,7 +144,6 @@ export function HeroLogoBurst({ children }: HeroLogoBurstProps) {
             >
               {/* Ambient drift after entrance */}
               <motion.div
-                style={{ width: '100%', height: '100%' }}
                 animate={
                   prefersReducedMotion
                     ? undefined
@@ -154,15 +161,12 @@ export function HeroLogoBurst({ children }: HeroLogoBurstProps) {
                 }
               >
                 <Image
-                  src="/media/logo-raster.png"
+                  src={s.src}
                   alt=""
-                  fill
-                  className="object-cover"
-                  style={{
-                    objectPosition: `${s.cropX}% ${s.cropY}%`,
-                    mixBlendMode: 'multiply',
-                  }}
-                  sizes="160px"
+                  width={SPRITE_SIZE}
+                  height={SPRITE_SIZE}
+                  className="object-contain"
+                  sizes={`${SPRITE_SIZE}px`}
                 />
               </motion.div>
             </motion.div>

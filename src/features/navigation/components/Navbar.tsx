@@ -6,11 +6,18 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/shared/lib/cn'
 
 const NAV_LINKS = [
-  { label: 'Home', href: '#home' },
   { label: 'Our Story', href: '#story' },
   { label: 'Menu', href: '#menu' },
   { label: 'Combos', href: '#combos' },
   { label: 'Contact', href: '#ordering' },
+] as const
+
+/** Four organic blob SVG paths — irregular splat shapes, NOT circles or pills */
+const BLOB_PATHS = [
+  'M18,3 C28,0 42,4 48,10 C55,18 52,32 45,38 C38,44 22,46 14,40 C6,34 2,20 6,12 C10,4 14,3 18,3 Z',
+  'M20,5 C33,1 46,5 51,13 C57,22 53,34 44,40 C34,46 18,44 10,37 C2,29 0,16 6,8 C12,1 15,5 20,5 Z',
+  'M16,6 C25,0 42,2 50,10 C58,18 55,33 46,40 C36,47 20,46 12,40 C4,34 1,20 5,12 C9,4 12,6 16,6 Z',
+  'M22,3 C35,0 44,6 50,14 C55,23 51,35 43,41 C34,46 19,44 11,37 C3,30 1,17 7,9 C13,1 17,3 22,3 Z',
 ] as const
 
 interface NavbarProps {
@@ -55,7 +62,7 @@ export function Navbar({ cartItemCount = 0, onCartClick }: NavbarProps) {
           : 'bg-transparent',
       )}
     >
-      <nav className="section-wrap flex h-16 items-center justify-between lg:h-[72px]">
+      <nav className="section-wrap relative flex h-16 items-center justify-between lg:h-[72px]">
         {/* Brand name — text in Sacramento/Cinnabell style, NOT logo image */}
         <a
           href="#home"
@@ -64,17 +71,34 @@ export function Navbar({ cartItemCount = 0, onCartClick }: NavbarProps) {
           Sunday Swirls
         </a>
 
-        {/* Desktop nav links */}
-        <div className="hidden items-center gap-8 lg:flex">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="text-body-sm font-medium text-cocoa transition-colors hover:text-teal"
-            >
-              {link.label}
-            </a>
-          ))}
+        {/* Desktop nav links — absolutely centered, independent of logo & cart */}
+        <div className="pointer-events-none absolute inset-0 hidden items-center justify-center lg:flex">
+          <div className="pointer-events-auto flex items-center gap-2">
+            {NAV_LINKS.map((link, i) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="group relative flex items-center justify-center"
+                style={{ width: 120, height: 40 }}
+              >
+                {/* Organic blob background */}
+                <svg
+                  className="absolute inset-0 h-full w-full"
+                  viewBox="0 0 60 48"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d={BLOB_PATHS[i % BLOB_PATHS.length]}
+                    className="fill-[#FFF3D0] transition-colors duration-200 group-hover:fill-[#1B7A8C]"
+                  />
+                </svg>
+                <span className="relative z-10 text-body-sm font-medium text-cocoa transition-colors duration-200 group-hover:text-white">
+                  {link.label}
+                </span>
+              </a>
+            ))}
+          </div>
         </div>
 
         {/* Right side: cart + mobile hamburger */}

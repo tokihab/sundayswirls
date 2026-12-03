@@ -1,3 +1,3 @@
 export { ComboCard } from './components/ComboCard'
-export { ComboBuilder } from './components/ComboBuilder'
+export { ComboInlinePicker } from './components/ComboInlinePicker'
 export { CombosSection } from './components/CombosSection'

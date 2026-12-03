@@ -43,12 +43,11 @@ export const combos: ComboDefinition[] = [
         label: 'Your choice',
         rollCount: 4,
         lockedProductId: null,
-        // Per §0: "Second option: Original, Chocolate, Biscoff, or Pecan and salted caramel."
         eligibleProductIds: [
           'original-cinnamon-rolls',
           'chocolate-rolls',
           'biscoff-cinnamon-rolls',
-          'pecan-salted-caramel',
+          'strawberry-rolls',
         ],
       },
     ],
@@ -76,7 +75,6 @@ export const combos: ComboDefinition[] = [
           'original-cinnamon-rolls',
           'chocolate-rolls',
           'biscoff-cinnamon-rolls',
-          'pecan-salted-caramel',
           'strawberry-rolls',
         ],
       },
@@ -89,7 +87,6 @@ export const combos: ComboDefinition[] = [
           'original-cinnamon-rolls',
           'chocolate-rolls',
           'biscoff-cinnamon-rolls',
-          'pecan-salted-caramel',
           'strawberry-rolls',
         ],
       },
@@ -102,7 +99,6 @@ export const combos: ComboDefinition[] = [
           'original-cinnamon-rolls',
           'chocolate-rolls',
           'biscoff-cinnamon-rolls',
-          'pecan-salted-caramel',
           'strawberry-rolls',
         ],
       },
@@ -118,10 +114,21 @@ export function getComboById(id: string): ComboDefinition | undefined {
   return combos.find((c) => c.id === id)
 }
 
+/** Maps a product id to its box image path (matches products.ts image field). */
+function productIdToBoxImage(productId: string | undefined): string {
+  switch (productId) {
+    case 'original-cinnamon-rolls':    return '/media/box-1.png'
+    case 'strawberry-rolls':           return '/media/box-2.png'
+    case 'chocolate-rolls':            return '/media/box-3.png'
+    case 'biscoff-cinnamon-rolls':     return '/media/box-4.png'
+    default:                           return '/media/box-1.png'
+  }
+}
+
 /**
  * Returns the box image(s) to display for a combo given the current selections.
  *
- * Bakery Duo: 2 boxes, determined by the choice in 'duo-choice' slot.
+ * Bakery Duo: 2 boxes — locked Original + user choice.
  * Sweet Celebration: 3 boxes, one per patch slot.
  */
 export function getComboBoxImages(
@@ -130,21 +137,14 @@ export function getComboBoxImages(
 ): string[] {
   if (comboId === 'bakery-duo') {
     const choice = selections.find((s) => s.slotId === 'duo-choice')?.productId
-    // Pairs: {original, chocolate} → box-1 + box-2 | {biscoff, pecan} → box-3 + box-4
-    const pairB = choice === 'biscoff-cinnamon-rolls' || choice === 'pecan-salted-caramel'
-    return pairB ? ['/media/box-3.png', '/media/box-4.png'] : ['/media/box-1.png', '/media/box-2.png']
+    return ['/media/box-1.png', productIdToBoxImage(choice)]
   }
 
   if (comboId === 'sweet-celebration') {
     const patchSlots = ['celebration-patch-1', 'celebration-patch-2', 'celebration-patch-3']
     return patchSlots.map((slotId) => {
       const productId = selections.find((s) => s.slotId === slotId)?.productId
-      switch (productId) {
-        case 'chocolate-rolls':     return '/media/box-2.png'
-        case 'biscoff-cinnamon-rolls': return '/media/box-3.png'
-        case 'pecan-salted-caramel':   return '/media/box-4.png'
-        default:                       return '/media/box-1.png' // original, strawberry, or unselected
-      }
+      return productIdToBoxImage(productId)
     })
   }
 

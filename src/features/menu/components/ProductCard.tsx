@@ -13,7 +13,7 @@ interface ProductCardProps {
   onAddToCart: (product: Product) => void
 }
 
-/** Branded placeholder for products without a photo — sage background, Caveat handwritten name. */
+/** Branded placeholder for products without a photo. */
 function PlaceholderImage({ name }: { name: string }) {
   return (
     <div className="flex h-full w-full items-center justify-center bg-sage/30 p-6">
@@ -31,10 +31,9 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
 
   const pieceLabel = product.quantity === 1 ? 'piece' : 'pieces'
 
-  // The ingredient note: use product description if present, otherwise a TODO placeholder.
   const ingredientNote = product.description
     ? product.description
-    : 'TODO: Ingredients not yet available. Contact us for allergen information.'
+    : 'Ingredients not yet available. Contact us for allergen information.'
 
   // Close popover on click outside or Escape key
   useEffect(() => {
@@ -73,58 +72,47 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      // relative + z-30 when popover is open ensures the card stacks above siblings
-      // (Framer Motion transforms on siblings create stacking contexts)
       className={cn(
-        'group relative flex flex-col rounded-card border border-cocoa/10 bg-white',
-        'shadow-card transition-all duration-300 ease-smooth',
-        'hover:-translate-y-0.5 hover:shadow-card-hover',
+        'group relative flex flex-col rounded-lg border border-cocoa/10 bg-white',
+        'transition-shadow duration-200',
+        'hover:shadow-card-hover',
         showPopover && 'z-30'
       )}
     >
-      {/* ── Image ─────────────────────────────────────────────────────────── */}
-      {/* rounded-t-card clips image corners so article can drop overflow-hidden,
-          allowing the popover to escape the card boundary. */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-t-card bg-cream">
+      {/* ── Image ─────────────────────────────────────────────────── */}
+      <div className="relative aspect-[4/3] bg-white">
         {product.image ? (
           <Image
             src={product.image}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 ease-smooth group-hover:scale-[1.03]"
+            className="object-contain"
           />
         ) : (
           <PlaceholderImage name={product.name} />
         )}
       </div>
 
-      {/* ── Content ───────────────────────────────────────────────────────── */}
-      <div className="flex flex-1 flex-col p-4">
-        {/* Row 1: product name (left) + price chip (right) */}
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-lg font-semibold leading-snug text-cocoa">
-            {product.name}
-          </h3>
-          <span className="price-badge shrink-0">
-            {formatPrice(product.priceInCents)}
-          </span>
-        </div>
-
-        {/* Row 2: piece count */}
+      {/* ── Content ───────────────────────────────────────────────── */}
+      <div className="relative flex flex-1 flex-col p-3">
+        {/* Row 1: product name + weight/count */}
+        <h3 className="font-display text-base font-semibold leading-snug text-cocoa">
+          {product.name}
+        </h3>
         <p className="mt-0.5 text-body-sm text-cocoa-soft">
           {product.quantity}&nbsp;{pieceLabel}
         </p>
 
-        {/* Divider */}
-        <hr className="my-3 border-cocoa/10" />
-
-        {/* Row 3: ingredients link (left) + add button (right) */}
-        <div className="relative flex items-center justify-between gap-3">
+        {/* Row 2: ingredients link (left) + price chip (right) */}
+        <div className="relative mt-2 flex items-center justify-between gap-2">
           {/* Ingredients trigger */}
           <button
             ref={triggerRef}
-            onClick={() => setShowPopover((prev) => !prev)}
+            onClick={(e) => {
+              e.stopPropagation()
+              setShowPopover((prev) => !prev)
+            }}
             aria-expanded={showPopover}
             aria-haspopup="dialog"
             className={cn(
@@ -137,7 +125,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
             Ingredients
           </button>
 
-          {/* Floating ingredients popover — anchored above the action bar */}
+          {/* Floating ingredients popover */}
           <AnimatePresence>
             {showPopover && (
               <motion.div
@@ -150,7 +138,7 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
                 transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
                 className={cn(
                   'absolute bottom-full left-0 z-20 mb-2 w-64',
-                  'rounded-card border border-cocoa/10 bg-white p-4 shadow-float'
+                  'rounded-lg border border-cocoa/10 bg-white p-4 shadow-float'
                 )}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -179,22 +167,30 @@ export function ProductCard({ product, onAddToCart }: ProductCardProps) {
             )}
           </AnimatePresence>
 
-          {/* Add to cart */}
-          <button
-            onClick={() => onAddToCart(product)}
-            aria-label={`Add ${product.name} to cart`}
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-pill bg-coral px-3.5 py-1.5',
-              'font-body text-body-sm font-semibold text-white',
-              'transition-colors duration-200 ease-smooth',
-              'hover:bg-coral-dark active:scale-[0.97]'
-            )}
-          >
-            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
-            Add
-          </button>
+          {/* Price chip */}
+          <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 font-display text-sm font-bold text-cocoa">
+            {formatPrice(product.priceInCents)}
+          </span>
         </div>
       </div>
+
+      {/* ── Subtle add-to-cart "+" button — bottom-right corner ─── */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation()
+          onAddToCart(product)
+        }}
+        aria-label={`Add ${product.name} to cart`}
+        className={cn(
+          'absolute bottom-2 right-2 z-10',
+          'flex h-8 w-8 items-center justify-center rounded-full',
+          'bg-coral text-white shadow-sm',
+          'transition-all duration-200 ease-smooth',
+          'hover:bg-coral-dark hover:shadow-md active:scale-95'
+        )}
+      >
+        <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+      </button>
     </motion.article>
   )
 }

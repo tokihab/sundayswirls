@@ -50,7 +50,7 @@ export function HeroSection() {
 
         {/* §1 copy: "Baked fresh, with love" replaces "Sunday Swirls" h1 */}
         <motion.h1
-          className="mt-6 font-brand text-4xl text-cocoa sm:text-5xl lg:text-6xl"
+          className="mt-16 font-brand text-4xl text-teal sm:text-5xl lg:text-6xl"
           {...fadeUp(0.3)}
         >
           Baked fresh, with love
@@ -66,24 +66,7 @@ export function HeroSection() {
           Pre-order at least 24 hours ahead.
         </motion.p>
 
-        {/* CTAs unchanged */}
-        <motion.div
-          className="mt-8 flex flex-wrap items-center justify-center gap-4"
-          {...fadeUp(0.5)}
-        >
-          <a
-            href="#menu"
-            className="rounded-pill bg-coral px-8 py-3 font-body text-body-md font-semibold text-white transition-colors hover:bg-coral-dark"
-          >
-            Explore the Menu
-          </a>
-          <a
-            href="#combos"
-            className="rounded-pill border-2 border-cocoa px-8 py-3 font-body text-body-md font-semibold text-cocoa transition-colors hover:bg-cocoa hover:text-cream"
-          >
-            See Our Combos
-          </a>
-        </motion.div>
+
       </div>
     </section>
   )

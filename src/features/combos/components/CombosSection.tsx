@@ -1,9 +1,11 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
+import { AnimatePresence } from 'framer-motion'
 import { ComboCard } from './ComboCard'
-import { ComboBuilder } from './ComboBuilder'
-import { combos, getComboById } from '@/features/menu/data/combos'
+import { ComboInlinePicker } from './ComboInlinePicker'
+import { combos, getComboById, getComboBoxImages } from '@/features/menu/data/combos'
+import { calculateComboSurcharge } from '../logic/combo-validation'
 import type { ComboSlotSelection } from '../types/combo.types'
 
 interface CombosSectionProps {
@@ -20,25 +22,129 @@ interface CombosSectionProps {
 
 export function CombosSection({ onAddCombo }: CombosSectionProps) {
   const [activeComboId, setActiveComboId] = useState<string | null>(null)
-  /**
-   * Tracks the most-recent selections for each combo so ComboCard can show
-   * live box images as the user builds in the modal.
-   */
   const [selectionsMap, setSelectionsMap] = useState<Record<string, ComboSlotSelection[]>>({})
 
   const activeCombo = activeComboId ? getComboById(activeComboId) : null
 
-  /**
-   * Called by ComboBuilder on every selection change.
-   * Stable while the same combo modal is open (activeComboId doesn't change).
-   */
-  const handleBuilderSelectionsChange = useCallback(
-    (selections: ComboSlotSelection[]) => {
-      if (activeComboId) {
-        setSelectionsMap((prev) => ({ ...prev, [activeComboId]: selections }))
-      }
+  /** Get user selections (non-locked slots only) for a combo. */
+  const getUserSelections = useCallback(
+    (comboId: string) => selectionsMap[comboId] ?? [],
+    [selectionsMap],
+  )
+
+  /** Get full selections including locked slots for card display & cart. */
+  const getFullSelections = useCallback(
+    (comboId: string): ComboSlotSelection[] => {
+      const combo = getComboById(comboId)
+      if (!combo) return []
+      const userSelections = selectionsMap[comboId] ?? []
+      const lockedSelections = combo.slots
+        .filter((s) => s.lockedProductId)
+        .map((s) => ({
+          slotId: s.id,
+          productId: s.lockedProductId!,
+          quantity: s.rollCount,
+        }))
+      return [...lockedSelections, ...userSelections]
+    },
+    [selectionsMap],
+  )
+
+  /** Derive current step — always points to the first unfilled selectable slot. */
+  const currentStep = useMemo(() => {
+    if (!activeComboId) return 0
+    const combo = getComboById(activeComboId)
+    if (!combo) return 0
+    const selectableSlots = combo.slots.filter((s) => !s.lockedProductId)
+    const userSelections = selectionsMap[activeComboId] ?? []
+    const nextUnfilled = selectableSlots.findIndex(
+      (slot) => !userSelections.some((s) => s.slotId === slot.id),
+    )
+    return nextUnfilled === -1 ? selectableSlots.length - 1 : nextUnfilled
+  }, [activeComboId, selectionsMap])
+
+  /** Check if all selectable slots are filled. */
+  const isComboComplete = useCallback(
+    (comboId: string): boolean => {
+      const combo = getComboById(comboId)
+      if (!combo) return false
+      const selectableSlots = combo.slots.filter((s) => !s.lockedProductId)
+      const userSelections = selectionsMap[comboId] ?? []
+      return selectableSlots.every((slot) =>
+        userSelections.some((s) => s.slotId === slot.id),
+      )
+    },
+    [selectionsMap],
+  )
+
+  /** Toggle the inline picker for a combo. */
+  const handleTogglePicker = useCallback(
+    (comboId: string) => {
+      setActiveComboId((prev) => (prev === comboId ? null : comboId))
+    },
+    [],
+  )
+
+  /** Handle flavour selection in picker. */
+  const handleSelectFlavour = useCallback(
+    (slotId: string, productId: string) => {
+      if (!activeComboId) return
+      const combo = getComboById(activeComboId)
+      if (!combo) return
+      const slot = combo.slots.find((s) => s.id === slotId)
+      if (!slot) return
+
+      setSelectionsMap((prev) => {
+        const current = prev[activeComboId] ?? []
+        const filtered = current.filter((s) => s.slotId !== slotId)
+        return {
+          ...prev,
+          [activeComboId]: [...filtered, { slotId, productId, quantity: slot.rollCount }],
+        }
+      })
     },
     [activeComboId],
+  )
+
+  /** Reset selections for the active combo. */
+  const handleReset = useCallback(() => {
+    if (!activeComboId) return
+    setSelectionsMap((prev) => {
+      const next = { ...prev }
+      delete next[activeComboId]
+      return next
+    })
+  }, [activeComboId])
+
+  /** Add completed combo to cart. */
+  const handleAddToCart = useCallback(
+    (comboId: string) => {
+      const combo = getComboById(comboId)
+      if (!combo) return
+
+      const fullSelections = getFullSelections(comboId)
+      const surcharge = calculateComboSurcharge(combo, fullSelections)
+      const boxImages = getComboBoxImages(comboId, fullSelections)
+
+      onAddCombo(
+        combo.id,
+        combo.name,
+        combo.priceInCents,
+        surcharge,
+        fullSelections,
+        combo.totalRolls,
+        boxImages[0] ?? combo.image,
+      )
+
+      // Clear state after adding
+      setActiveComboId(null)
+      setSelectionsMap((prev) => {
+        const next = { ...prev }
+        delete next[comboId]
+        return next
+      })
+    },
+    [getFullSelections, onAddCombo],
   )
 
   return (
@@ -55,31 +161,39 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
           </p>
         </div>
 
-        {/* Two combo cards side by side on md+ */}
-        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2">
-          {combos
-            .filter((c) => c.isAvailable)
-            .map((combo) => (
-              <ComboCard
-                key={combo.id}
-                combo={combo}
-                selections={selectionsMap[combo.id] ?? []}
-                onBuildCombo={setActiveComboId}
+        {/* Combo cards + inline picker */}
+        <div className="mx-auto max-w-4xl">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            {combos
+              .filter((c) => c.isAvailable)
+              .map((combo) => (
+                <ComboCard
+                  key={combo.id}
+                  combo={combo}
+                  selections={getFullSelections(combo.id)}
+                  isActive={activeComboId === combo.id}
+                  isComplete={isComboComplete(combo.id)}
+                  onTogglePicker={handleTogglePicker}
+                  onAddToCart={() => handleAddToCart(combo.id)}
+                />
+              ))}
+          </div>
+
+          {/* Inline picker slides in below the card grid */}
+          <AnimatePresence mode="wait">
+            {activeCombo && activeComboId && (
+              <ComboInlinePicker
+                key={activeComboId}
+                combo={activeCombo}
+                selections={getUserSelections(activeComboId)}
+                onSelectFlavour={handleSelectFlavour}
+                onReset={handleReset}
+                currentStep={currentStep}
               />
-            ))}
+            )}
+          </AnimatePresence>
         </div>
       </div>
-
-      {/* Combo builder modal — only mounted while a combo is active */}
-      {activeCombo && (
-        <ComboBuilder
-          combo={activeCombo}
-          isOpen={!!activeComboId}
-          onClose={() => setActiveComboId(null)}
-          onAddCombo={onAddCombo}
-          onSelectionsChange={handleBuilderSelectionsChange}
-        />
-      )}
     </section>
   )
 }

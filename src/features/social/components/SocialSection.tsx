@@ -1,23 +1,18 @@
 import Image from 'next/image'
 import { Instagram } from 'lucide-react'
 
-const images = [
-  { src: '/images/products/original-rolls.jpeg', alt: 'Classic cinnamon rolls fresh from the oven' },
-  { src: '/images/products/chocolate-rolls.jpeg', alt: 'Chocolate cinnamon rolls drizzled with ganache' },
-  { src: '/images/products/original-plate.jpeg', alt: 'Cinnamon roll served on a plate' },
-  { src: '/images/products/original-pan.jpeg', alt: 'Pan of freshly baked cinnamon rolls' },
-] as const
-
-const hoverRotations = [
-  'hover:-rotate-2',
-  'hover:rotate-2',
-  'hover:rotate-3',
-  'hover:-rotate-3',
-] as const
+const STICKERS = [
+  { src: '/media/sticker-0.png',  size: 100, className: 'top-0 left-[8%] -rotate-12' },
+  { src: '/media/sticker-2.png',  size: 80,  className: 'top-[5%] right-[10%] rotate-[15deg]' },
+  { src: '/media/sticker-4.png',  size: 70,  className: 'top-1/2 left-[2%] -translate-y-1/2 -rotate-[8deg]' },
+  { src: '/media/sticker-7.png',  size: 90,  className: 'top-[40%] right-[3%] rotate-[10deg]' },
+  { src: '/media/sticker-9.png',  size: 85,  className: 'bottom-0 left-[12%] rotate-[20deg]' },
+  { src: '/media/sticker-11.png', size: 75,  className: 'bottom-[5%] right-[15%] -rotate-[15deg]' },
+]
 
 export function SocialSection() {
   return (
-    <section id="social" className="bg-paper py-[var(--section-pad-y)]">
+    <section id="social" className="overflow-hidden bg-paper py-[var(--section-pad-y)]">
       <div className="section-wrap text-center">
         <h2 className="font-display text-display-lg font-bold text-cocoa">
           Follow the Swirl
@@ -26,29 +21,27 @@ export function SocialSection() {
           @sundayswirls.enschede
         </p>
 
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-          {images.map((img, i) => (
-            <div
-              key={img.src}
-              className={`group relative aspect-square overflow-hidden rounded-card shadow-card transition-all duration-300 ease-spring hover:shadow-card-hover ${hoverRotations[i]}`}
-            >
-              <Image
-                src={img.src}
-                alt={img.alt}
-                fill
-                className="object-cover transition-transform duration-300 ease-spring group-hover:scale-105"
-                sizes="(max-width: 768px) 45vw, 22vw"
-              />
-            </div>
+        {/* Sticker-scattered CTA area */}
+        <div className="relative mx-auto mt-10 max-w-2xl py-20">
+          {/* Decorative stickers */}
+          {STICKERS.map((sticker) => (
+            <Image
+              key={sticker.src}
+              src={sticker.src}
+              alt=""
+              width={sticker.size}
+              height={sticker.size}
+              className={`absolute pointer-events-none select-none ${sticker.className}`}
+              aria-hidden="true"
+            />
           ))}
-        </div>
 
-        <div className="mt-10">
+          {/* Instagram CTA — centred and prominent */}
           <a
             href="https://www.instagram.com/sundayswirls.enschede/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-pill bg-teal px-7 py-3.5 font-display text-body-md font-semibold text-white transition-colors hover:bg-teal-light"
+            className="relative z-10 inline-flex items-center gap-2 rounded-pill bg-teal px-7 py-3.5 font-display text-body-md font-semibold text-white shadow-float transition-colors hover:bg-teal-light"
           >
             <Instagram className="h-5 w-5" />
             Follow Us on Instagram
