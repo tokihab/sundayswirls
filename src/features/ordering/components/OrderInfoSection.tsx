@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import {
   Leaf,
   Heart,
@@ -6,9 +5,6 @@ import {
   MessageCircle,
   ExternalLink,
   CreditCard,
-  Clock,
-  MapPin,
-  Info,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -21,29 +17,44 @@ import { MEDIA } from '@/shared/constants/assets'
 import { VideoBackground } from '@/shared/components/ui/VideoBackground'
 import { OrderFaq } from './OrderFaq'
 
-// ─── Sticker badge data ────────────────────────────────────────────────────
+// ─── Star-badge clip-path ──────────────────────────────────────────────────
 
-const BADGES: { icon: LucideIcon; label: string }[] = [
-  { icon: Leaf,  label: 'Fresh Daily' },
-  { icon: Heart, label: 'Handmade' },
-  { icon: Truck, label: 'Campus Delivery' },
+const SUNBURST_CLIP =
+  'polygon(50% 0%,61% 11%,75% 5%,79% 20%,95% 25%,89% 39%,100% 50%,89% 61%,95% 75%,79% 80%,75% 95%,61% 89%,50% 100%,39% 89%,25% 95%,20% 80%,5% 75%,11% 61%,0% 50%,11% 39%,5% 25%,20% 20%,25% 5%,39% 11%)'
+
+// ─── Combined info badges (merges the decorative stars with delivery info) ──
+
+const INFO_BADGES: { icon: LucideIcon; label: string; info: string }[] = [
+  {
+    icon: Leaf,
+    label: 'Fresh Daily',
+    info: `Pre-order at least ${LEAD_TIME_HOURS} hours before delivery`,
+  },
+  {
+    icon: Truck,
+    label: 'Campus Delivery',
+    info: 'Enschede — University of Twente campus and local',
+  },
+  {
+    icon: Heart,
+    label: 'Handmade',
+    info: 'Allergen concerns? Contact us directly.',
+  },
 ]
 
-function StickerBadge({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+function InfoBadge({ icon: Icon, label, info }: { icon: LucideIcon; label: string; info: string }) {
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex flex-col items-center gap-2 text-center max-w-[180px]">
       <div
         className="flex h-20 w-20 items-center justify-center bg-paper sm:h-24 sm:w-24"
-        style={{
-          clipPath:
-            'polygon(50% 0%,61% 11%,75% 5%,79% 20%,95% 25%,89% 39%,100% 50%,89% 61%,95% 75%,79% 80%,75% 95%,61% 89%,50% 100%,39% 89%,25% 95%,20% 80%,5% 75%,11% 61%,0% 50%,11% 39%,5% 25%,20% 20%,25% 5%,39% 11%)',
-        }}
+        style={{ clipPath: SUNBURST_CLIP }}
       >
         <Icon className="h-8 w-8 text-cocoa sm:h-9 sm:w-9" strokeWidth={1.5} />
       </div>
       <span className="font-display text-label font-bold uppercase tracking-wide text-cocoa">
         {label}
       </span>
+      <p className="text-body-sm text-cocoa-soft">{info}</p>
     </div>
   )
 }
@@ -63,20 +74,6 @@ const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`
 
 // ─── Main component ────────────────────────────────────────────────────────
 
-/**
- * "How to Order" section.
- *
- * Layout:
- *  1. VideoBackground heading band (~35 vh)
- *  2. Sticker badges row
- *  3. Two-track ordering cards (Option A: WhatsApp, Option B: Homemade)
- *  4. Shared delivery details (pre-order window, area, allergen note)
- *  5. Card-payment teaser note
- *  6. FAQ accordion (client component)
- *  7. Business address
- *
- * This is a server component; OrderFaq handles its own client state.
- */
 export function OrderInfoSection() {
   return (
     <section id="ordering">
@@ -96,14 +93,14 @@ export function OrderInfoSection() {
       <div className="bg-cream py-[var(--section-pad-y)]">
         <div className="section-wrap">
 
-          {/* Sticker badges */}
-          <div className="flex flex-wrap items-start justify-center gap-8 sm:gap-12">
-            {BADGES.map(({ icon, label }) => (
-              <StickerBadge key={label} icon={icon} label={label} />
+          {/* Combined info badges — star shape + label + delivery detail */}
+          <div className="flex flex-wrap items-start justify-center gap-8 sm:gap-16">
+            {INFO_BADGES.map(({ icon, label, info }) => (
+              <InfoBadge key={label} icon={icon} label={label} info={info} />
             ))}
           </div>
 
-          {/* Two-track ordering cards */}
+          {/* Three-track ordering cards */}
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
 
             {/* ── Option A: WhatsApp ──────────────────────────────────── */}
@@ -175,7 +172,6 @@ export function OrderInfoSection() {
                 Homemade — please add your items again on their platform.
               </p>
 
-              {/* TODO: add delivery fee details once confirmed. */}
               <p className="mt-2 text-body-sm text-cocoa/40 italic">
                 Delivery fees: details coming soon.
               </p>
@@ -211,65 +207,6 @@ export function OrderInfoSection() {
               </p>
             </div>
           </div>
-
-          {/* ── Shared delivery details ───────────────────────────────── */}
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex items-start gap-3 rounded-badge bg-paper/60 p-4">
-              <Clock
-                className="mt-0.5 h-5 w-5 shrink-0 text-teal"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-display text-label font-bold uppercase tracking-wide text-cocoa">
-                  Pre-order
-                </p>
-                <p className="text-body-sm text-cocoa-soft">
-                  At least {LEAD_TIME_HOURS} hours before your requested delivery
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-badge bg-paper/60 p-4">
-              <MapPin
-                className="mt-0.5 h-5 w-5 shrink-0 text-teal"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-display text-label font-bold uppercase tracking-wide text-cocoa">
-                  Delivery area
-                </p>
-                <p className="text-body-sm text-cocoa-soft">
-                  Enschede — University of Twente campus and local
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3 rounded-badge bg-paper/60 p-4">
-              <Info
-                className="mt-0.5 h-5 w-5 shrink-0 text-warning"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-              <div>
-                <p className="font-display text-label font-bold uppercase tracking-wide text-cocoa">
-                  Allergens
-                </p>
-                {/* TODO: add full allergen list once confirmed with baker. */}
-                <p className="text-body-sm italic text-cocoa-soft">
-                  Allergen information coming soon. Please contact us directly
-                  if you have any dietary concerns.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Card payment teaser ───────────────────────────────────── */}
-          {/* TODO: remove once Stripe integration is live. */}
-          <p className="mt-6 text-center text-body-sm italic text-cocoa/50">
-            Online card payment coming soon.
-          </p>
 
           {/* ── FAQ ──────────────────────────────────────────────────── */}
           <div className="mx-auto mt-12 max-w-2xl">

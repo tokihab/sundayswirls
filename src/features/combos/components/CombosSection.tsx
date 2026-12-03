@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { ComboCard } from './ComboCard'
 import { ComboInlinePicker } from './ComboInlinePicker'
@@ -134,6 +134,17 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
     [getFullSelections, onAddCombo],
   )
 
+  const pickerRef = useRef<HTMLDivElement>(null)
+
+  // Scroll the picker into view when it opens — critical on mobile
+  useEffect(() => {
+    if (!activeComboId) return
+    const timer = setTimeout(() => {
+      pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 120) // slight delay so the animation has started
+    return () => clearTimeout(timer)
+  }, [activeComboId])
+
   return (
     <section id="combos" className="bg-sage-pale py-section-md lg:py-section-lg">
       <div className="section-wrap">
@@ -166,17 +177,19 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
               ))}
           </div>
 
-          {/* Inline picker slides in below the card grid */}
+          {/* Inline picker slides in below the card grid — ref for auto-scroll */}
           <AnimatePresence mode="wait">
             {activeCombo && activeComboId && (
-              <ComboInlinePicker
-                key={activeComboId}
-                combo={activeCombo}
-                selections={getUserSelections(activeComboId)}
-                onSelectFlavour={handleSelectFlavour}
-                onReset={handleReset}
-                onClose={() => setActiveComboId(null)}
-              />
+              <div ref={pickerRef}>
+                <ComboInlinePicker
+                  key={activeComboId}
+                  combo={activeCombo}
+                  selections={getUserSelections(activeComboId)}
+                  onSelectFlavour={handleSelectFlavour}
+                  onReset={handleReset}
+                  onClose={() => setActiveComboId(null)}
+                />
+              </div>
             )}
           </AnimatePresence>
         </div>

@@ -5,7 +5,6 @@ import { Navbar } from '@/features/navigation/components/Navbar'
 import { Footer } from '@/features/navigation/components/Footer'
 import { HeroSection } from '@/features/home/components/HeroSection'
 import { BrandStory } from '@/features/home/components/BrandStory'
-import { FeaturedProducts } from '@/features/home/components/FeaturedProducts'
 import { OurRoaster } from '@/features/home/components/OurRoaster'
 import { ReviewsSection } from '@/features/home/components/ReviewsSection'
 import { MenuSection } from '@/features/menu/components/MenuSection'
@@ -36,13 +35,8 @@ export default function HomePage() {
 
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
-  // Queue a pending action to run after date selection
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
 
-  /**
-   * When adding an item, if no delivery date is set yet, open the date picker first.
-   * After date confirmation the pending action is run automatically.
-   */
   const withDateCheck = useCallback(
     (action: () => void) => {
       if (!deliveryDate) {
@@ -100,13 +94,21 @@ export default function HomePage() {
       <Navbar cartItemCount={itemCount} onCartClick={() => setIsCartOpen(true)} />
 
       <main>
+        {/* 1. Logo burst */}
         <HeroSection />
+        {/* 2. Story */}
         <BrandStory />
-        <OurRoaster onAddToCart={(id: string) => handleAddProduct(id)} />
-        <MenuSection onAddToCart={(product: Product) => handleAddProduct(product)} />
-        <CombosSection onAddCombo={handleAddCombo} />
+        {/* 3. Our Roaster — decorative spin only, no cart action */}
+        <OurRoaster />
+        {/* 4. How to Order + FAQ */}
         <OrderInfoSection />
+        {/* 5. Combos */}
+        <CombosSection onAddCombo={handleAddCombo} />
+        {/* 6. Menu */}
+        <MenuSection onAddToCart={(product: Product) => handleAddProduct(product)} />
+        {/* 7. Reviews */}
         <ReviewsSection />
+        {/* 8. Follow */}
         <SocialSection />
 
         {items.length > 0 && (

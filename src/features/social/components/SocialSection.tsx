@@ -28,6 +28,7 @@ export function SocialSection() {
 
         {/* Sticker-scattered CTA area — py-32 gives enough vertical room */}
         <div className="relative mx-auto mt-10 max-w-2xl py-32">
+            {/* Sticker images — hidden on mobile to avoid covering the handle text */}
           {STICKERS.map((sticker) => (
             <Image
               key={sticker.src}
@@ -35,7 +36,7 @@ export function SocialSection() {
               alt=""
               width={sticker.size}
               height={sticker.size}
-              className={`absolute pointer-events-none select-none ${sticker.className}`}
+              className={`absolute pointer-events-none select-none hidden sm:block ${sticker.className}`}
               aria-hidden="true"
             />
           ))}

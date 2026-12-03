@@ -49,11 +49,7 @@ export function Footer() {
               Handmade with love in Enschede
             </p>
 
-            {/* Sticker badges */}
-            <div className="mt-5 flex gap-3">
-              <StarBadge>Fresh</StarBadge>
-              <StarBadge>Handmade</StarBadge>
-            </div>
+            {/* Sticker badges removed — cleaner footer */}
           </div>
 
           {/* Col 2 — Quick Links */}

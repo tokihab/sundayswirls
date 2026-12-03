@@ -62,6 +62,8 @@ export function CartPage({
                     </li>
                   ))}
                 </ul>
+                {/* Card sits right below the last item — moves dynamically */}
+                <ThankyouCard />
               </div>
 
               {/* Right — summary */}
@@ -73,9 +75,6 @@ export function CartPage({
                 />
               </div>
             </div>
-
-            {/* Thank-you card — taped to the page at the very bottom */}
-            <ThankyouCard />
           </>
         )}
       </div>
@@ -313,7 +312,7 @@ function OrderSummary({
 
 function ThankyouCard() {
   return (
-    <div className="mt-20 flex flex-col items-center pb-16 pt-6">
+    <div className="mt-8 flex flex-col items-center py-4">
       <div className="relative">
         {/* Tape strip — left */}
         <div
@@ -346,9 +345,9 @@ function ThankyouCard() {
           <Image
             src="/media/card.png"
             alt="Sunday Swirls thank-you card — included with every order"
-            width={400}
-            height={300}
-            className="rounded-xl shadow-2xl"
+            width={380}
+            height={285}
+            className="w-full max-w-[380px] rounded-xl shadow-2xl"
           />
         </div>
       </div>

@@ -1,10 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion, useAnimation } from 'framer-motion'
 
 // ------------------------------------------------------------
-// Static data
+// Static data — OurRoaster is purely decorative now.
+// Clicking a roll triggers a satisfying spin animation only.
 // ------------------------------------------------------------
 
 const PICKS = [
@@ -14,33 +15,6 @@ const PICKS = [
   { id: 'biscoff',    name: 'Biscoff Rolls',     image: '/media/picks-5.png' },
 ] as const
 
-/** Maps the short pick id to the full product id used by the cart. */
-const PRODUCT_ID_MAP: Record<string, string> = {
-  strawberry: 'strawberry-rolls',
-  chocolate:  'chocolate-rolls',
-  original:   'original-cinnamon-rolls',
-  biscoff:    'biscoff-cinnamon-rolls',
-}
-
-// ------------------------------------------------------------
-// Framer Motion variants
-// ------------------------------------------------------------
-
-const cardVariants = {
-  rest:  { y: 0 },
-  hover: { y: -4, transition: { type: 'spring' as const, stiffness: 300, damping: 20 } },
-}
-
-const doilyVariants = {
-  rest:  { rotate: 0 },
-  hover: { rotate: 5, transition: { type: 'spring' as const, stiffness: 150, damping: 12 } },
-}
-
-const imageVariants = {
-  rest:  { scale: 1 },
-  hover: { scale: 1.05, transition: { type: 'spring' as const, stiffness: 300, damping: 20 } },
-}
-
 // ------------------------------------------------------------
 // PickCard
 // ------------------------------------------------------------
@@ -49,38 +23,34 @@ interface PickCardProps {
   id: string
   name: string
   image: string
-  onAddToCart?: (productId: string) => void
 }
 
-function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
+function PickCard({ id, name, image }: PickCardProps) {
   const prefersReducedMotion = useReducedMotion()
-  const animated = !prefersReducedMotion
-  const productId = PRODUCT_ID_MAP[id] ?? id
+  const rollControls = useAnimation()
+
+  async function handleClick() {
+    if (prefersReducedMotion) return
+    // Spin the roll 360° and snap back instantly
+    await rollControls.start({
+      rotate: 360,
+      transition: { duration: 0.55, ease: [0.35, 0, 0.25, 1] },
+    })
+    rollControls.set({ rotate: 0 })
+  }
 
   return (
-    <motion.button
+    <button
       type="button"
-      onClick={() => onAddToCart?.(productId)}
-      aria-label={name}
-      className="flex flex-col items-center text-center"
-      initial={animated ? 'rest' : undefined}
-      whileHover={animated ? 'hover' : undefined}
-      variants={animated ? cardVariants : undefined}
+      onClick={handleClick}
+      aria-label={`${name} — click to spin`}
+      className="group flex flex-col items-center text-center transition-transform duration-200 hover:-translate-y-1"
     >
       {/* ── Stacked composition ──────────────────────────────────── */}
-      {/*
-        Container holds the full doily at inset-0.
-        The circular roll image sits at inset-[18%] showing 18% doily on all sides.
-        No black border — just a soft shadow under the roll.
-        w-full max-w-[280px] lets the grid cell dictate width responsively.
-      */}
       <div className="relative mx-auto aspect-square w-full max-w-[280px]">
 
-        {/* Bottom layer: lace doily fills the entire container */}
-        <motion.div
-          className="absolute inset-0"
-          variants={animated ? doilyVariants : undefined}
-        >
+        {/* Bottom layer: lace doily — rotates gently on hover */}
+        <div className="absolute inset-0 transition-transform duration-500 group-hover:rotate-6">
           <Image
             src="/media/under-picks.png"
             alt=""
@@ -88,15 +58,15 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
             className="object-contain"
             sizes="280px"
           />
-        </motion.div>
+        </div>
 
-        {/* Top layer: circular roll crop — 18% inset shows ample doily, no ring border */}
+        {/* Top layer: circular roll — spins on click */}
         <motion.div
           className="absolute inset-[18%] rounded-full"
           style={{ boxShadow: '0 4px 18px rgba(0,0,0,0.20)' }}
-          variants={animated ? imageVariants : undefined}
+          animate={rollControls}
         >
-          <div className="relative h-full w-full overflow-hidden rounded-full">
+          <div className="relative h-full w-full overflow-hidden rounded-full transition-transform duration-300 group-hover:scale-105">
             <Image
               src={image}
               alt=""
@@ -109,7 +79,6 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
       </div>
 
       {/* ── SVG curved name text ─────────────────────────────────── */}
-      {/* mt-2: doily at inset-0 ends at container bottom; text sits just below */}
       <svg
         width="240"
         height="55"
@@ -131,7 +100,7 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
           </textPath>
         </text>
       </svg>
-    </motion.button>
+    </button>
   )
 }
 
@@ -139,11 +108,7 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
 // OurRoaster section
 // ------------------------------------------------------------
 
-interface OurRoasterProps {
-  onAddToCart?: (productId: string) => void
-}
-
-export function OurRoaster({ onAddToCart }: OurRoasterProps) {
+export function OurRoaster() {
   return (
     <section id="roaster" className="py-section-md lg:py-section-lg">
       <div className="section-wrap">
@@ -153,19 +118,9 @@ export function OurRoaster({ onAddToCart }: OurRoasterProps) {
           </h2>
         </div>
 
-        {/*
-          4 items in one row on md+, 2×2 on mobile.
-          gap-6 on mobile, gap-8 on md+ — no overflow to cause doily collisions.
-        */}
         <div className="grid grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
           {PICKS.map((pick) => (
-            <PickCard
-              key={pick.id}
-              id={pick.id}
-              name={pick.name}
-              image={pick.image}
-              onAddToCart={onAddToCart}
-            />
+            <PickCard key={pick.id} id={pick.id} name={pick.name} image={pick.image} />
           ))}
         </div>
       </div>
