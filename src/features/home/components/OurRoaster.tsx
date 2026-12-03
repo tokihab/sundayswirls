@@ -85,9 +85,9 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
       {/* ── Stacked composition ───────────────────────────────── */}
       <div className="relative mx-auto aspect-square w-[185px] sm:w-[235px] lg:w-[270px]">
 
-        {/* Bottom layer: lace doily image */}
+        {/* Bottom layer: lace doily — overflows container so it shows around the roll */}
         <motion.div
-          className="absolute inset-0"
+          className="absolute inset-[-18%]"
           variants={animated ? doilyVariants : undefined}
         >
           <Image
@@ -118,6 +118,7 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
       </div>
 
       {/* ── SVG curved name text ──────────────────────────────── */}
+      {/* Visible text arcs above a subtle upward curve. */}
       <svg
         width="240"
         height="55"
@@ -128,31 +129,16 @@ function PickCard({ id, name, image, onAddToCart }: PickCardProps) {
         <defs>
           <path id={`curve-${id}`} d="M 10,50 Q 120,5 230,50" />
         </defs>
-            {/* Outline stroke (behind) */}
-            <text
-              style={{ fontFamily: 'var(--font-pacifico)' }}
-              fontSize="18"
-              fill="none"
-              stroke="#1a1a1a"
-              strokeWidth="5"
-              strokeLinejoin="round"
-              textAnchor="middle"
-            >
-              <textPath href={`#curve-${id}`} startOffset="50%">
-                {name}
-              </textPath>
-            </text>
-            {/* Fill text on top */}
-            <text
-              style={{ fontFamily: 'var(--font-pacifico)' }}
-              fontSize="18"
-              fill="#3D2416"
-              textAnchor="middle"
-            >
-              <textPath href={`#curve-${id}`} startOffset="50%">
-                {name}
-              </textPath>
-            </text>
+        <text
+          style={{ fontFamily: 'var(--font-pacifico)' }}
+          fontSize="20"
+          fill="#3D2416"
+          textAnchor="middle"
+        >
+          <textPath href={`#curve-${id}`} startOffset="50%">
+            {name}
+          </textPath>
+        </text>
       </svg>
     </motion.button>
   )

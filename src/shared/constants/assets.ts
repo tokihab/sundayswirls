@@ -45,21 +45,14 @@ export const MEDIA = {
   videoContact:   '/media/video-contact.mp4',
 } as const
 
-/** Hero burst sprites (extracted from logo PNG via sharp) */
+/** Hero burst sprites — 6 elongated petal shapes for the botanical bloom */
 export const SPRITES = {
-  hibiscus:      '/sprites/hibiscus.png',
-  passionflower: '/sprites/passionflower.png',
-  cinnamon:      '/sprites/cinnamon.png',
-  coconut:       '/sprites/coconut.png',
-  nutmeg:        '/sprites/nutmeg.png',
-  leaves:        '/sprites/leaves.png',
-  /** New elongated petal sprites for the botanical bloom animation */
-  petal1:        '/sprites/sprites%20(1).png',
-  petal2:        '/sprites/sprites%20(2).png',
-  petal3:        '/sprites/sprites%20(3).png',
-  petal4:        '/sprites/sprites%20(4).png',
-  petal5:        '/sprites/sprites%20(5).png',
-  petal6:        '/sprites/sprites%20(6).png',
+  petal1: '/sprites/sprites%20(1).png',
+  petal2: '/sprites/sprites%20(2).png',
+  petal3: '/sprites/sprites%20(3).png',
+  petal4: '/sprites/sprites%20(4).png',
+  petal5: '/sprites/sprites%20(5).png',
+  petal6: '/sprites/sprites%20(6).png',
 } as const
 
 export type MediaKey = keyof typeof MEDIA

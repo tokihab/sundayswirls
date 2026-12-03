@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { ComboCard } from './ComboCard'
 import { ComboInlinePicker } from './ComboInlinePicker'
@@ -49,19 +49,6 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
     },
     [selectionsMap],
   )
-
-  /** Derive current step — always points to the first unfilled selectable slot. */
-  const currentStep = useMemo(() => {
-    if (!activeComboId) return 0
-    const combo = getComboById(activeComboId)
-    if (!combo) return 0
-    const selectableSlots = combo.slots.filter((s) => !s.lockedProductId)
-    const userSelections = selectionsMap[activeComboId] ?? []
-    const nextUnfilled = selectableSlots.findIndex(
-      (slot) => !userSelections.some((s) => s.slotId === slot.id),
-    )
-    return nextUnfilled === -1 ? selectableSlots.length - 1 : nextUnfilled
-  }, [activeComboId, selectionsMap])
 
   /** Check if all selectable slots are filled. */
   const isComboComplete = useCallback(
@@ -189,7 +176,6 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
                 onSelectFlavour={handleSelectFlavour}
                 onReset={handleReset}
                 onClose={() => setActiveComboId(null)}
-                currentStep={currentStep}
               />
             )}
           </AnimatePresence>

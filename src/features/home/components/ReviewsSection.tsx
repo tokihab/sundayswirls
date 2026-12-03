@@ -52,9 +52,9 @@ export function ReviewsSection() {
   return (
     <section id="reviews" className="relative bg-[#E8E0F0] py-section-md lg:py-section-lg overflow-hidden">
       {/* Decorative stickers */}
-      <Image src={MEDIA.sticker8} alt="" width={106} height={106} className="pointer-events-none absolute -left-4 top-12 rotate-[-12deg] opacity-50" aria-hidden="true" />
-      <Image src={MEDIA.sticker9} alt="" width={92} height={92} className="pointer-events-none absolute right-8 top-20 rotate-[8deg] opacity-50" aria-hidden="true" />
-      <Image src={MEDIA.sticker10} alt="" width={80} height={80} className="pointer-events-none absolute bottom-16 left-12 rotate-[15deg] opacity-40" aria-hidden="true" />
+      <Image src={MEDIA.sticker8} alt="" width={138} height={138} className="pointer-events-none absolute -left-4 top-12 rotate-[-12deg] opacity-50" aria-hidden="true" />
+      <Image src={MEDIA.sticker9} alt="" width={120} height={120} className="pointer-events-none absolute right-8 top-20 rotate-[8deg] opacity-50" aria-hidden="true" />
+      <Image src={MEDIA.sticker10} alt="" width={104} height={104} className="pointer-events-none absolute bottom-16 left-12 rotate-[15deg] opacity-40" aria-hidden="true" />
       <div className="section-wrap">
         {/* Header */}
         <div className="mb-10 text-center lg:mb-14">

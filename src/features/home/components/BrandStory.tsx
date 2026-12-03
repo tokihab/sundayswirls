@@ -33,8 +33,8 @@ export function BrandStory() {
       {/* ── Founder biography — solid background for readability ─────────── */}
       <div className="relative bg-paper pt-6 pb-section-md lg:pt-8 lg:pb-section-lg overflow-hidden">
         {/* Decorative stickers */}
-        <Image src={MEDIA.sticker0} alt="" width={118} height={118} className="pointer-events-none absolute -right-4 top-16 rotate-[10deg] opacity-40 hidden lg:block" aria-hidden="true" />
-        <Image src={MEDIA.sticker11} alt="" width={92} height={92} className="pointer-events-none absolute left-8 bottom-24 rotate-[-8deg] opacity-40 hidden lg:block" aria-hidden="true" />
+        <Image src={MEDIA.sticker0} alt="" width={153} height={153} className="pointer-events-none absolute -right-4 top-16 rotate-[10deg] opacity-40 hidden lg:block" aria-hidden="true" />
+        <Image src={MEDIA.sticker11} alt="" width={120} height={120} className="pointer-events-none absolute left-8 bottom-24 rotate-[-8deg] opacity-40 hidden lg:block" aria-hidden="true" />
         <div className="section-narrow">
           {/* Decorative swirl divider */}
           <svg

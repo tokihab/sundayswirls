@@ -2,12 +2,12 @@ import Image from 'next/image'
 import { Instagram } from 'lucide-react'
 
 const STICKERS = [
-  { src: '/media/sticker-0.png',  size: 130, className: 'top-0 left-[8%] -rotate-12' },
-  { src: '/media/sticker-2.png',  size: 105, className: 'top-[5%] right-[10%] rotate-[15deg]' },
-  { src: '/media/sticker-4.png',  size: 92,  className: 'top-1/2 left-[2%] -translate-y-1/2 -rotate-[8deg]' },
-  { src: '/media/sticker-7.png',  size: 115, className: 'top-[40%] right-[3%] rotate-[10deg]' },
-  { src: '/media/sticker-9.png',  size: 110, className: 'bottom-0 left-[12%] rotate-[20deg]' },
-  { src: '/media/sticker-11.png', size: 98,  className: 'bottom-[5%] right-[15%] -rotate-[15deg]' },
+  { src: '/media/sticker-0.png',  size: 165, className: 'top-0 left-[8%] -rotate-12' },
+  { src: '/media/sticker-2.png',  size: 138, className: 'top-[5%] right-[10%] rotate-[15deg]' },
+  { src: '/media/sticker-4.png',  size: 115, className: 'top-1/2 left-[2%] -translate-y-1/2 -rotate-[8deg]' },
+  { src: '/media/sticker-7.png',  size: 150, className: 'top-[40%] right-[3%] rotate-[10deg]' },
+  { src: '/media/sticker-9.png',  size: 143, className: 'bottom-0 left-[12%] rotate-[20deg]' },
+  { src: '/media/sticker-11.png', size: 128, className: 'bottom-[5%] right-[15%] -rotate-[15deg]' },
 ]
 
 export function SocialSection() {
