@@ -2,9 +2,8 @@ import {
   Leaf,
   Heart,
   Truck,
-  MessageCircle,
+  ShoppingBag,
   ExternalLink,
-  CreditCard,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -21,7 +20,7 @@ import { OrderFaq } from './OrderFaq'
 const SUNBURST_CLIP =
   'polygon(50% 0%,61% 11%,75% 5%,79% 20%,95% 25%,89% 39%,100% 50%,89% 61%,95% 75%,79% 80%,75% 95%,61% 89%,50% 100%,39% 89%,25% 95%,20% 80%,5% 75%,11% 61%,0% 50%,11% 39%,5% 25%,20% 20%,25% 5%,39% 11%)'
 
-// ─── Combined info badges (merges the decorative stars with delivery info) ──
+// ─── Combined info badges ──────────────────────────────────────────────────
 
 const INFO_BADGES: { icon: LucideIcon; label: string; info: string }[] = [
   {
@@ -58,20 +57,18 @@ function InfoBadge({ icon: Icon, label, info }: { icon: LucideIcon; label: strin
   )
 }
 
-// ─── Option A steps ────────────────────────────────────────────────────────
+// ─── Option A steps (website order) ───────────────────────────────────────────
 
-const OPTION_A_STEPS = [
+const WEBSITE_STEPS = [
   'Browse the menu and combos',
-  'Add your items to the cart',
-  'Review your cart',
-  'Send your order via WhatsApp',
-  'Pick a delivery date with the baker',
-  'Receive your confirmation',
+  'Add your items to the cart below',
+  'Enter your name, email, and phone',
+  'Choose delivery address and time',
+  'Select cash on delivery or online payment',
+  'Place your order — we confirm by email',
 ] as const
 
-const whatsappUrl = `#cart` // Backend order submission pending — see docs
-
-// ─── Main component ────────────────────────────────────────────────────────
+// ─── Main component ────────────────────────────────────────────────────────────
 
 export function OrderInfoSection() {
   return (
@@ -92,31 +89,31 @@ export function OrderInfoSection() {
       <div className="bg-cream py-[var(--section-pad-y)]">
         <div className="section-wrap">
 
-          {/* Combined info badges — star shape + label + delivery detail */}
+          {/* Combined info badges */}
           <div className="flex flex-wrap items-start justify-center gap-8 sm:gap-16">
             {INFO_BADGES.map(({ icon, label, info }) => (
               <InfoBadge key={label} icon={icon} label={label} info={info} />
             ))}
           </div>
 
-          {/* Three-track ordering cards */}
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {/* ── Two ordering options ─────────────────────────────────────── */}
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 max-w-3xl mx-auto">
 
-            {/* ── Option A: WhatsApp ──────────────────────────────────── */}
+            {/* Option A: Order via the Website */}
             <div className="rounded-card border border-cocoa/10 bg-white p-6 md:p-8">
               <div className="mb-5 flex items-center gap-3">
-                <MessageCircle
+                <ShoppingBag
                   className="h-6 w-6 shrink-0 text-teal"
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
                 <h3 className="font-display text-display-sm font-bold text-cocoa">
-                  Option A — Order via WhatsApp
+                  Option A — Order via Website
                 </h3>
               </div>
 
               <ol className="space-y-2.5">
-                {OPTION_A_STEPS.map((step, i) => (
+                {WEBSITE_STEPS.map((step, i) => (
                   <li key={step} className="flex items-start gap-3">
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-paper font-display text-label font-bold text-cocoa">
                       {i + 1}
@@ -126,16 +123,16 @@ export function OrderInfoSection() {
                 ))}
               </ol>
 
-              {/* CTA scrolls to the cart section to start building an order */}
               <a
                 href="#cart"
                 className="mt-6 inline-flex items-center gap-2 rounded-pill bg-teal px-6 py-3 font-display text-label font-bold uppercase tracking-wide text-cream transition-colors hover:bg-teal-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
               >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                 Build Your Order
               </a>
             </div>
 
-            {/* ── Option B: Homemade ──────────────────────────────────── */}
+            {/* Option B: Order on Homemade */}
             <div className="rounded-card border border-cocoa/10 bg-white p-6 md:p-8">
               <div className="mb-5 flex items-center gap-3">
                 <ExternalLink
@@ -167,40 +164,6 @@ export function OrderInfoSection() {
               <p className="mt-4 text-body-sm text-cocoa/60">
                 Note: items in your Sunday Swirls cart do not carry over to
                 Homemade — please add your items again on their platform.
-              </p>
-
-              <p className="mt-2 text-body-sm text-cocoa/40 italic">
-                Delivery fees: details coming soon.
-              </p>
-            </div>
-
-            {/* ── Option C: Pay with Link ──────────────────────────── */}
-            <div className="rounded-card border border-cocoa/10 bg-white p-6 md:p-8">
-              <div className="mb-5 flex items-center gap-3">
-                <CreditCard
-                  className="h-6 w-6 shrink-0 text-[#00CC66]"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <h3 className="font-display text-display-sm font-bold text-cocoa">
-                  Option C — Pay with Link
-                </h3>
-              </div>
-
-              <p className="text-body-md text-cocoa-soft">
-                Pay securely via Stripe Link — a fast, one-click checkout
-                experience.
-              </p>
-
-              <a
-                href="#"
-                className="mt-6 flex w-full items-center justify-center rounded-pill bg-[#00CC66] px-6 py-3.5 font-display text-label font-bold text-white transition-colors hover:bg-[#00B359] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00CC66] focus-visible:ring-offset-2"
-              >
-                Pay with ▶ Link
-              </a>
-
-              <p className="mt-3 text-center text-body-sm text-cocoa/50">
-                Secure checkout powered by Stripe
               </p>
             </div>
           </div>
