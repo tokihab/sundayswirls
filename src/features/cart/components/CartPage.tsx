@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import {
   Trash2, ArrowLeft, CalendarDays, User, MapPin, CreditCard,
-  Banknote, CheckCircle, AlertCircle, Loader2,
+  Banknote, AlertCircle, Loader2, CheckCircle, ShoppingBag,
 } from 'lucide-react'
 import { cn } from '@/shared/lib/cn'
 import { formatPrice } from '@/shared/utils/format-price'
@@ -23,8 +23,8 @@ interface CartPageProps {
 }
 
 type PaymentMethod = 'mollie' | 'cash'
-
 interface Customer { name: string; email: string; phone: string }
+interface OrderPlaced { orderId: string; message: string; customerName: string }
 
 const CUSTOMER_KEY = 'sundayswirls_customer'
 
@@ -38,16 +38,29 @@ export function CartPage({
   onClearCart,
   onChangeDateClick,
 }: CartPageProps) {
+  const [orderPlaced, setOrderPlaced] = useState<OrderPlaced | null>(null)
   const isEmpty = items.length === 0
+
+  function handleOrderSuccess(orderId: string, message: string, customerName: string) {
+    onClearCart()
+    setOrderPlaced({ orderId, message, customerName })
+  }
 
   return (
     <section id="cart" className="scroll-mt-20">
       <div className="section-wrap">
-        {isEmpty ? (
+        {orderPlaced ? (
+          <SuccessScreen
+            orderId={orderPlaced.orderId}
+            message={orderPlaced.message}
+            customerName={orderPlaced.customerName}
+            onReset={() => setOrderPlaced(null)}
+          />
+        ) : isEmpty ? (
           <EmptyState />
         ) : (
           <div className="grid gap-8 lg:grid-cols-[1fr_420px] lg:gap-12">
-            {/* Left — items + card */}
+            {/* Left — items */}
             <div>
               <div className="mb-6 flex items-center justify-between">
                 <h2 className="font-display text-display-md font-semibold text-cocoa">
@@ -62,7 +75,6 @@ export function CartPage({
                   Clear cart
                 </button>
               </div>
-
               <ul className="flex flex-col gap-4" role="list">
                 {items.map((item) => (
                   <li key={item.cartItemId}>
@@ -74,17 +86,15 @@ export function CartPage({
                   </li>
                 ))}
               </ul>
-
-              <ThankyouCard />
             </div>
 
-            {/* Right — full checkout form */}
+            {/* Right — checkout form */}
             <div className="lg:self-start">
               <CheckoutPanel
                 items={items}
                 summary={summary}
                 onChangeDateClick={onChangeDateClick}
-                onClearCart={onClearCart}
+                onOrderSuccess={handleOrderSuccess}
               />
             </div>
           </div>
@@ -94,20 +104,74 @@ export function CartPage({
   )
 }
 
+// ─── SuccessScreen ────────────────────────────────────────────────────────────
+// Shown after a successful order. Contains the thank-you card.
+
+function SuccessScreen({
+  orderId,
+  message,
+  customerName,
+  onReset,
+}: {
+  orderId: string
+  message: string
+  customerName: string
+  onReset: () => void
+}) {
+  const shortId = orderId.startsWith('email-')
+    ? orderId.replace('email-', '#').slice(0, 12)
+    : `#${orderId.slice(0, 8).toUpperCase()}`
+
+  return (
+    <div className="py-section-sm flex flex-col items-center text-center">
+      {/* Confirmation copy */}
+      <CheckCircle className="mb-4 h-12 w-12 text-teal" strokeWidth={1.5} />
+      <h2 className="font-display text-display-lg font-bold text-cocoa">
+        Thank you, {customerName.split(' ')[0]}!
+      </h2>
+      <p className="mt-2 max-w-md text-body-lg text-cocoa-soft">{message}</p>
+      <p className="mt-1 text-label text-cocoa-soft">
+        Order&nbsp;{shortId} · A receipt has been sent to your email.
+      </p>
+
+      {/* The taped thank-you card */}
+      <ThankyouCard />
+
+      {/* CTA */}
+      <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <a
+          href="#menu"
+          className="inline-flex items-center gap-2 rounded-pill bg-teal px-8 py-3 font-body font-semibold text-white hover:opacity-90 transition-opacity"
+        >
+          <ShoppingBag size={16} />
+          Continue Shopping
+        </a>
+        <button
+          type="button"
+          onClick={onReset}
+          className="inline-flex items-center gap-2 rounded-pill border-2 border-cocoa/20 px-8 py-3 font-body font-semibold text-cocoa-soft hover:border-teal hover:text-teal transition-colors"
+        >
+          View Empty Cart
+        </button>
+      </div>
+    </div>
+  )
+}
+
 // ─── CheckoutPanel ────────────────────────────────────────────────────────────
 
 function CheckoutPanel({
   items,
   summary,
   onChangeDateClick,
-  onClearCart,
+  onOrderSuccess,
 }: {
   items: CartItem[]
   summary: CartSummary
   onChangeDateClick?: () => void
-  onClearCart: () => void
+  onOrderSuccess: (orderId: string, message: string, customerName: string) => void
 }) {
-  // ── Customer (persisted in localStorage) ──────────────────────────────────
+  // ── Customer — persisted in localStorage ──────────────────────────────────
   const [customer, setCustomer] = useState<Customer>({ name: '', email: '', phone: '' })
   const [customerLoaded, setCustomerLoaded] = useState(false)
 
@@ -125,32 +189,26 @@ function CheckoutPanel({
       try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(next)) } catch {}
       return next
     })
-    if (showValidation) setShowValidation(false)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
 
   // ── Delivery details ───────────────────────────────────────────────────────
-  const [address, setAddress]           = useState('')
-  const [preferredTime, setPreferredTime] = useState('')
-
-  // ── Payment method ─────────────────────────────────────────────────────────
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash')
+  const [address, setAddress]               = useState('')
+  const [preferredTime, setPreferredTime]   = useState('')
+  const [paymentMethod, setPaymentMethod]   = useState<PaymentMethod>('cash')
 
   // ── Submission state ───────────────────────────────────────────────────────
   const [showValidation, setShowValidation] = useState(false)
   const [isSubmitting, setIsSubmitting]     = useState(false)
-  const [orderResult, setOrderResult]       = useState<
-    { status: 'success'; orderId: string; message: string } |
-    { status: 'error';   message: string } |
-    null
-  >(null)
+  const [submitError, setSubmitError]       = useState<string | null>(null)
 
-  // ── Derived validation ─────────────────────────────────────────────────────
+  // ── Validation ─────────────────────────────────────────────────────────────
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   const missing = {
-    name:  !customer.name.trim(),
-    email: !customer.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email),
-    phone: !customer.phone.trim(),
-    address:  !address.trim(),
-    time: !preferredTime.trim(),
+    name:    !customer.name.trim(),
+    email:   !customer.email.trim() || !EMAIL_RE.test(customer.email),
+    phone:   !customer.phone.trim(),
+    address: !address.trim(),
+    time:    !preferredTime.trim(),
   }
   const isValid = Object.values(missing).every((v) => !v)
 
@@ -160,12 +218,12 @@ function CheckoutPanel({
       })
     : null
 
-  // ── Submit ──────────────────────────────────────────────────────────────────
+  // ── Submit ─────────────────────────────────────────────────────────────────
   async function handlePlaceOrder() {
     if (!isValid) { setShowValidation(true); return }
 
     setIsSubmitting(true)
-    setOrderResult(null)
+    setSubmitError(null)
 
     try {
       const res = await fetch('/api/order', {
@@ -174,58 +232,31 @@ function CheckoutPanel({
         body: JSON.stringify({
           customer,
           items,
-          totalCents:    summary.subtotalInCents,
-          address:       address.trim(),
-          deliveryTime:  preferredTime.trim(),
-          deliveryDate:  summary.deliveryDate ?? null,
+          totalCents:   summary.subtotalInCents,
+          address:      address.trim(),
+          deliveryTime: preferredTime.trim(),
+          deliveryDate: summary.deliveryDate ?? null,
           paymentMethod,
         }),
       })
 
       const data = await res.json()
-
       if (!res.ok) throw new Error(data.error ?? 'Something went wrong.')
 
       if (data.checkoutUrl) {
-        // Mollie online payment — redirect to hosted checkout
         window.location.href = data.checkoutUrl
         return
       }
 
-      // Clear the cart now that the order is confirmed
-      onClearCart()
-      setOrderResult({ status: 'success', orderId: data.orderId, message: data.message })
+      onOrderSuccess(data.orderId, data.message, customer.name)
     } catch (err) {
-      setOrderResult({
-        status: 'error',
-        message: err instanceof Error ? err.message : 'Something went wrong. Please try again.',
-      })
+      setSubmitError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  // ── Success screen ─────────────────────────────────────────────────────────
-  if (orderResult?.status === 'success') {
-    return (
-      <div className="rounded-card bg-paper p-6 text-center">
-        <CheckCircle className="mx-auto mb-4 h-12 w-12 text-teal" strokeWidth={1.5} />
-        <h3 className="font-display text-display-sm font-bold text-cocoa">Order Placed!</h3>
-        <p className="mt-2 text-body-sm text-cocoa-soft">{orderResult.message}</p>
-        <p className="mt-1 text-label text-cocoa-soft">
-          Order #{orderResult.orderId.slice(0, 8).toUpperCase()}
-        </p>
-        <a
-          href="#menu"
-          className="mt-6 inline-flex items-center gap-2 rounded-pill bg-coral px-6 py-2.5 font-body text-body-sm font-semibold text-white hover:bg-coral-dark transition-colors"
-        >
-          Back to Menu
-        </a>
-      </div>
-    )
-  }
-
-  // ── Checkout form ──────────────────────────────────────────────────────────
+  // ── Helpers ────────────────────────────────────────────────────────────────
   const inputBase = 'w-full rounded-badge border bg-white px-3 py-2 text-body-sm text-cocoa placeholder:text-cocoa-soft/50 transition-colors focus:outline-none focus:ring-1'
   const inputOk   = 'border-cocoa/15 focus:border-teal focus:ring-teal'
   const inputErr  = 'border-coral focus:border-coral focus:ring-coral'
@@ -247,7 +278,7 @@ function CheckoutPanel({
         <input
           id={id}
           value={value}
-          onChange={(e) => { onChange(e.target.value); if (showValidation) setShowValidation(false) }}
+          onChange={(e) => { onChange(e.target.value); if (showValidation) setShowValidation(false); if (submitError) setSubmitError(null) }}
           required
           aria-required="true"
           aria-invalid={showValidation && invalid ? 'true' : undefined}
@@ -264,38 +295,30 @@ function CheckoutPanel({
   return (
     <div className="sticky top-24 rounded-card bg-paper p-6 space-y-5">
 
-      {/* ── Order summary ─────────────────────────────────────────── */}
+      {/* Order summary */}
       <div>
-        <h3 className="mb-3 font-display text-display-sm font-semibold text-cocoa">
-          Order Summary
-        </h3>
+        <h3 className="mb-3 font-display text-display-sm font-semibold text-cocoa">Order Summary</h3>
         <div className="flex flex-col gap-1.5 border-b border-cocoa/10 pb-4">
           {items.map((item) => {
-            const name     = item.type === 'product' ? item.productName : item.comboName
+            const name      = item.type === 'product' ? item.productName : item.comboName
             const lineTotal = item.type === 'product'
               ? item.unitPriceInCents  * item.quantity
               : item.totalPriceInCents * item.quantity
             return (
               <div key={item.cartItemId} className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-body-sm text-cocoa-soft">
-                  {item.quantity}× {name}
-                </span>
-                <span className="shrink-0 text-body-sm font-medium text-cocoa">
-                  {formatPrice(lineTotal)}
-                </span>
+                <span className="min-w-0 truncate text-body-sm text-cocoa-soft">{item.quantity}× {name}</span>
+                <span className="shrink-0 text-body-sm font-medium text-cocoa">{formatPrice(lineTotal)}</span>
               </div>
             )
           })}
         </div>
         <div className="mt-3 flex items-baseline justify-between">
           <span className="font-display text-body-lg font-semibold text-cocoa">Total</span>
-          <span className="font-display text-display-sm font-bold text-cocoa">
-            {formatPrice(summary.subtotalInCents)}
-          </span>
+          <span className="font-display text-display-sm font-bold text-cocoa">{formatPrice(summary.subtotalInCents)}</span>
         </div>
       </div>
 
-      {/* ── Delivery date ─────────────────────────────────────────── */}
+      {/* Delivery date */}
       <div className="rounded-badge bg-teal-pale px-4 py-3">
         <div className="flex items-center gap-2 text-body-sm font-semibold text-teal">
           <CalendarDays className="h-4 w-4 shrink-0" />
@@ -303,122 +326,76 @@ function CheckoutPanel({
             ? <span>{formattedDate}</span>
             : <span className="text-cocoa-soft">No delivery date selected</span>}
         </div>
-        <button
-          type="button"
-          onClick={onChangeDateClick}
-          className="mt-1 text-label text-teal underline hover:no-underline"
-        >
+        <button type="button" onClick={onChangeDateClick} className="mt-1 text-label text-teal underline hover:no-underline">
           {formattedDate ? 'Change date' : 'Select delivery date'}
         </button>
       </div>
 
-      {/* ── Customer info ─────────────────────────────────────────── */}
-      <section aria-labelledby="customer-heading">
+      {/* Customer info */}
+      <section aria-labelledby="cust-heading">
         <div className="mb-3 flex items-center gap-2">
           <User className="h-4 w-4 text-cocoa-soft" aria-hidden="true" />
-          <h4 id="customer-heading" className="text-label font-bold uppercase tracking-wide text-cocoa">
-            Your Details
-          </h4>
+          <h4 id="cust-heading" className="text-label font-bold uppercase tracking-wide text-cocoa">Your Details</h4>
           {customerLoaded && customer.name && (
             <span className="ml-auto text-label text-teal">Remembered</span>
           )}
         </div>
         <div className="space-y-3">
-          {field('cust-name',  'Full Name',     customer.name,  (v) => updateCustomer('name',  v), missing.name,  'Please enter your name.',  { placeholder: 'Jane Doe', autoComplete: 'name' })}
-          {field('cust-email', 'Email Address', customer.email, (v) => updateCustomer('email', v), missing.email, 'Please enter a valid email.', { type: 'email', placeholder: 'jane@example.com', autoComplete: 'email' })}
-          {field('cust-phone', 'Phone Number',  customer.phone, (v) => updateCustomer('phone', v), missing.phone, 'Please enter your phone number.', { type: 'tel', placeholder: '+31 6 …', autoComplete: 'tel' })}
+          {field('cust-name',  'Full Name',     customer.name,  (v) => updateCustomer('name',  v), missing.name,  'Please enter your name.',         { placeholder: 'Jane Doe',           autoComplete: 'name' })}
+          {field('cust-email', 'Email Address', customer.email, (v) => updateCustomer('email', v), missing.email, 'Please enter a valid email.',     { type: 'email', placeholder: 'jane@example.com', autoComplete: 'email' })}
+          {field('cust-phone', 'Phone Number',  customer.phone, (v) => updateCustomer('phone', v), missing.phone, 'Please enter your phone number.', { type: 'tel',   placeholder: '+31 6 …',           autoComplete: 'tel' })}
         </div>
-        <p className="mt-2 text-label text-cocoa-soft">
-          Saved on this device for future orders.
-        </p>
+        <p className="mt-2 text-label text-cocoa-soft">Saved on this device for future orders.</p>
       </section>
 
-      {/* ── Delivery details ──────────────────────────────────────── */}
-      <section aria-labelledby="delivery-heading">
+      {/* Delivery details */}
+      <section aria-labelledby="del-heading">
         <div className="mb-3 flex items-center gap-2">
           <MapPin className="h-4 w-4 text-cocoa-soft" aria-hidden="true" />
-          <h4 id="delivery-heading" className="text-label font-bold uppercase tracking-wide text-cocoa">
-            Delivery Details
-          </h4>
+          <h4 id="del-heading" className="text-label font-bold uppercase tracking-wide text-cocoa">Delivery Details</h4>
         </div>
         <div className="space-y-3">
-          {field('del-address', 'Delivery Address',      address,       (v) => { setAddress(v);       if (showValidation) setShowValidation(false) }, missing.address, 'Please enter your address.', { placeholder: 'Street + house number', autoComplete: 'street-address' })}
-          {field('del-time',    'Preferred Delivery Time', preferredTime, (v) => { setPreferredTime(v); if (showValidation) setShowValidation(false) }, missing.time,    'Please enter a preferred time.', { placeholder: 'e.g. Morning, 2:00 PM…' })}
+          {field('del-address', 'Delivery Address',       address,       (v) => setAddress(v),       missing.address, 'Please enter your address.',      { placeholder: 'Street + house number', autoComplete: 'street-address' })}
+          {field('del-time',    'Preferred Delivery Time', preferredTime, (v) => setPreferredTime(v), missing.time,    'Please enter a preferred time.',  { placeholder: 'e.g. Morning, 2:00 PM…' })}
         </div>
       </section>
 
-      {/* ── Payment method ────────────────────────────────────────── */}
-      <section aria-labelledby="payment-heading">
+      {/* Payment method */}
+      <section aria-labelledby="pay-heading">
         <div className="mb-3 flex items-center gap-2">
           <CreditCard className="h-4 w-4 text-cocoa-soft" aria-hidden="true" />
-          <h4 id="payment-heading" className="text-label font-bold uppercase tracking-wide text-cocoa">
-            Payment Method
-          </h4>
+          <h4 id="pay-heading" className="text-label font-bold uppercase tracking-wide text-cocoa">Payment Method</h4>
         </div>
         <div className="space-y-2">
-          <label
-            className={cn(
-              'flex cursor-pointer items-start gap-3 rounded-badge border p-3 transition-colors',
-              paymentMethod === 'mollie'
-                ? 'border-teal bg-teal-pale/40'
-                : 'border-cocoa/15 hover:border-teal/40',
-            )}
-          >
-            <input
-              type="radio"
-              name="payment"
-              value="mollie"
-              checked={paymentMethod === 'mollie'}
-              onChange={() => setPaymentMethod('mollie')}
-              className="mt-0.5 accent-teal"
-            />
+          <label className={cn('flex cursor-pointer items-start gap-3 rounded-badge border p-3 transition-colors', paymentMethod === 'mollie' ? 'border-teal bg-teal-pale/40' : 'border-cocoa/15 hover:border-teal/40')}>
+            <input type="radio" name="payment" value="mollie" checked={paymentMethod === 'mollie'} onChange={() => setPaymentMethod('mollie')} className="mt-0.5 accent-teal" />
             <div>
               <span className="text-body-sm font-semibold text-cocoa">Pay Online (iDEAL / Card)</span>
-              <span className="ml-2 rounded-full bg-teal/10 px-2 py-0.5 text-label font-medium text-teal">
-                Coming soon
-              </span>
-              <p className="mt-0.5 text-label text-cocoa-soft">
-                Secure checkout via Mollie — iDEAL, credit/debit card
-              </p>
+              <span className="ml-2 rounded-full bg-teal/10 px-2 py-0.5 text-label font-medium text-teal">Coming soon</span>
+              <p className="mt-0.5 text-label text-cocoa-soft">Secure checkout via Mollie — iDEAL, credit/debit card</p>
             </div>
           </label>
 
-          <label
-            className={cn(
-              'flex cursor-pointer items-start gap-3 rounded-badge border p-3 transition-colors',
-              paymentMethod === 'cash'
-                ? 'border-teal bg-teal-pale/40'
-                : 'border-cocoa/15 hover:border-teal/40',
-            )}
-          >
-            <input
-              type="radio"
-              name="payment"
-              value="cash"
-              checked={paymentMethod === 'cash'}
-              onChange={() => setPaymentMethod('cash')}
-              className="mt-0.5 accent-teal"
-            />
+          <label className={cn('flex cursor-pointer items-start gap-3 rounded-badge border p-3 transition-colors', paymentMethod === 'cash' ? 'border-teal bg-teal-pale/40' : 'border-cocoa/15 hover:border-teal/40')}>
+            <input type="radio" name="payment" value="cash" checked={paymentMethod === 'cash'} onChange={() => setPaymentMethod('cash')} className="mt-0.5 accent-teal" />
             <div>
               <Banknote className="mb-0.5 inline h-4 w-4 text-cocoa-soft" aria-hidden="true" />
               <span className="ml-1 text-body-sm font-semibold text-cocoa">Cash on Delivery</span>
-              <p className="mt-0.5 text-label text-cocoa-soft">
-                Pay in cash when your order arrives
-              </p>
+              <p className="mt-0.5 text-label text-cocoa-soft">Pay in cash when your order arrives</p>
             </div>
           </label>
         </div>
       </section>
 
-      {/* ── Error banner ──────────────────────────────────────────── */}
-      {orderResult?.status === 'error' && (
+      {/* Error */}
+      {submitError && (
         <div className="flex items-start gap-2 rounded-badge border border-coral/30 bg-coral/5 p-3">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-coral" />
-          <p className="text-body-sm text-coral">{orderResult.message}</p>
+          <p className="text-body-sm text-coral">{submitError}</p>
         </div>
       )}
 
-      {/* ── CTA ───────────────────────────────────────────────────── */}
+      {/* Place order */}
       <button
         type="button"
         onClick={handlePlaceOrder}
@@ -454,7 +431,7 @@ function CheckoutPanel({
 
 function ThankyouCard() {
   return (
-    <div className="mt-8 flex flex-col items-center py-4">
+    <div className="mt-10 flex flex-col items-center">
       <div className="relative">
         <div
           aria-hidden="true"
@@ -497,14 +474,15 @@ function EmptyState() {
     <div id="cart" className="scroll-mt-24 py-section-sm text-center">
       <p className="font-brand text-4xl text-cocoa">Your cart is empty</p>
       <p className="mt-3 mx-auto max-w-sm text-body-lg text-cocoa-soft">
-        Browse the menu and combos below, then come back here to place your order.
+        Add something delicious from the menu or combos below.
       </p>
       <div className="mt-8 flex flex-wrap gap-4 justify-center">
         <a
           href="#menu"
-          className="inline-block rounded-pill bg-coral px-8 py-3 font-body font-semibold text-white hover:bg-coral-dark transition-colors"
+          className="inline-flex items-center gap-2 rounded-pill bg-coral px-8 py-3 font-body font-semibold text-white hover:bg-coral-dark transition-colors"
         >
-          Explore the Menu
+          <ShoppingBag size={16} />
+          Continue Shopping
         </a>
         <a
           href="#combos"

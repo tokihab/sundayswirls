@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { sendOrderEmailToOwner } from '@/lib/resend'
+import { sendOrderEmailToOwner, sendReceiptEmailToCustomer } from '@/lib/resend'
 import type { CartItem } from '@/features/cart/types/cart.types'
 
 interface OrderBody {
@@ -26,30 +26,23 @@ export async function POST(req: NextRequest) {
     if (!items?.length)
       return NextResponse.json({ error: 'Cart is empty.' }, { status: 400 })
 
-    // ── 2. EMAIL first — this is the critical path ────────────────────────
-    //    Orders must reach the owner even if the database is misconfigured.
+    // ── 2. EMAIL first — owner notification + customer receipt ──────────
+    //    Both run before the DB so the owner always gets the order.
     const fallbackId = `email-${Date.now()}`
+    const emailPayload = { orderId: fallbackId, customer, items, totalCents, address, deliveryTime, deliveryDate, paymentMethod }
 
     try {
-      await sendOrderEmailToOwner({
-        orderId: fallbackId,
-        customer,
-        items,
-        totalCents,
-        address,
-        deliveryTime,
-        deliveryDate,
-        paymentMethod,
-      })
+      await sendOrderEmailToOwner(emailPayload)
     } catch (emailErr: unknown) {
-      // If email fails, the order cannot be received — surface a clear error
       const msg = emailErr instanceof Error ? emailErr.message : String(emailErr)
-      console.error('[order] Resend failed:', msg)
-      return NextResponse.json(
-        { error: `Could not send order email: ${msg}` },
-        { status: 500 },
-      )
+      console.error('[order] Owner email failed:', msg)
+      return NextResponse.json({ error: `Could not send order email: ${msg}` }, { status: 500 })
     }
+
+    // Receipt to customer — non-blocking (don't fail if this errors)
+    sendReceiptEmailToCustomer(emailPayload).catch((e: unknown) =>
+      console.error('[order] Customer receipt failed:', e instanceof Error ? e.message : e)
+    )
 
     // ── 3. DATABASE — optional, logged but non-blocking ───────────────────
     //    If the Supabase keys are wrong or the SQL hasn't been run yet,
