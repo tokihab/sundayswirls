@@ -111,18 +111,17 @@ export default function HomePage() {
         {/* 8. Follow */}
         <SocialSection />
 
-        {items.length > 0 && (
-          <section className="py-section-md lg:py-section-lg">
-            <CartPage
-              items={items}
-              summary={summary}
-              onUpdateQuantity={updateQuantity}
-              onRemoveItem={removeItem}
-              onClearCart={clearCart}
-              onChangeDateClick={() => setIsDatePickerOpen(true)}
-            />
-          </section>
-        )}
+        {/* Cart is always rendered (empty state encourages browsing) */}
+        <section className="py-section-md lg:py-section-lg">
+          <CartPage
+            items={items}
+            summary={summary}
+            onUpdateQuantity={updateQuantity}
+            onRemoveItem={removeItem}
+            onClearCart={clearCart}
+            onChangeDateClick={() => setIsDatePickerOpen(true)}
+          />
+        </section>
       </main>
 
       <Footer />

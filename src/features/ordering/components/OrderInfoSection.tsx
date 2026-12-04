@@ -10,7 +10,6 @@ import type { LucideIcon } from 'lucide-react'
 import {
   LEAD_TIME_HOURS,
   HOMEMADE_URL,
-  WHATSAPP_NUMBER,
   ADDRESS,
 } from '@/shared/constants/business'
 import { MEDIA } from '@/shared/constants/assets'
@@ -70,7 +69,7 @@ const OPTION_A_STEPS = [
   'Receive your confirmation',
 ] as const
 
-const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}`
+const whatsappUrl = `#cart` // Backend order submission pending — see docs
 
 // ─── Main component ────────────────────────────────────────────────────────
 
@@ -127,14 +126,12 @@ export function OrderInfoSection() {
                 ))}
               </ol>
 
+              {/* CTA scrolls to the cart section to start building an order */}
               <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#cart"
                 className="mt-6 inline-flex items-center gap-2 rounded-pill bg-teal px-6 py-3 font-display text-label font-bold uppercase tracking-wide text-cream transition-colors hover:bg-teal-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Order via WhatsApp
+                Build Your Order
               </a>
             </div>
 

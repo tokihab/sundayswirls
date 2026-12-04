@@ -136,12 +136,17 @@ export function CombosSection({ onAddCombo }: CombosSectionProps) {
 
   const pickerRef = useRef<HTMLDivElement>(null)
 
-  // Scroll the picker into view when it opens — critical on mobile
+  // Scroll aggressively so the picker top is fully visible below the navbar
   useEffect(() => {
-    if (!activeComboId) return
+    if (!activeComboId || !pickerRef.current) return
     const timer = setTimeout(() => {
-      pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-    }, 120) // slight delay so the animation has started
+      const el = pickerRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      // Place the picker 90 px from viewport top (clears the fixed navbar)
+      const targetY = window.scrollY + rect.top - 90
+      window.scrollTo({ top: targetY, behavior: 'smooth' })
+    }, 180) // wait for the AnimatePresence enter to begin
     return () => clearTimeout(timer)
   }, [activeComboId])
 

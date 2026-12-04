@@ -361,17 +361,27 @@ function ThankyouCard() {
 
 function EmptyState() {
   return (
-    <div className="py-section-md text-center">
-      <p className="font-brand text-4xl text-cocoa-soft">Your cart is empty</p>
-      <p className="mt-3 text-body-lg text-cocoa-soft">
-        Browse our menu and add your favourite rolls.
+    <div id="cart" className="scroll-mt-24 py-section-sm text-center">
+      <p className="font-brand text-4xl text-cocoa">
+        Your cart is empty
       </p>
-      <a
-        href="#menu"
-        className="mt-6 inline-block rounded-pill bg-coral px-8 py-3 font-body font-semibold text-white hover:bg-coral-dark"
-      >
-        Explore the Menu
-      </a>
+      <p className="mt-3 max-w-sm mx-auto text-body-lg text-cocoa-soft">
+        Browse the menu and combos below, then come back here to place your order.
+      </p>
+      <div className="mt-8 flex flex-wrap gap-4 justify-center">
+        <a
+          href="#menu"
+          className="inline-block rounded-pill bg-coral px-8 py-3 font-body font-semibold text-white hover:bg-coral-dark transition-colors"
+        >
+          Explore the Menu
+        </a>
+        <a
+          href="#combos"
+          className="inline-block rounded-pill border-2 border-teal px-8 py-3 font-body font-semibold text-teal hover:bg-teal hover:text-white transition-colors"
+        >
+          See Combo Deals
+        </a>
+      </div>
     </div>
   )
 }

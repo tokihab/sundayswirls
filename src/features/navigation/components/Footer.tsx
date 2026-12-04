@@ -90,15 +90,13 @@ export function Footer() {
                 @sundayswirls.enschede
               </a>
 
-              {/* WhatsApp */}
+              {/* WhatsApp — contact without exposing the number */}
               <a
-                href="https://wa.me/31613321357"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="#cart"
                 className="flex items-center gap-2 text-body-sm text-cream/70 transition-colors hover:text-[#25D366]"
               >
                 <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-                +31 6 1332 1357
+                Contact via WhatsApp
               </a>
 
               {/* Homemade menu */}
