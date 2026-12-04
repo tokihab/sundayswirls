@@ -16,3 +16,4 @@ actual swirls/
 inspo/
 # Debug screenshots
 sundayswirls/
+.env.example

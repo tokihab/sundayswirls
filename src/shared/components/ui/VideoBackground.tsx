@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 export interface VideoBackgroundProps {
-  /** Path to the .mp4 source file. A .webm sibling is inferred automatically. */
+  /** Path to the .mp4 source file. */
   src: string
   /** Poster image shown before the video loads (and always if reduced-motion is active). */
   poster?: string
@@ -18,9 +18,8 @@ export interface VideoBackgroundProps {
 /**
  * Looping, muted video band with:
  *  - IntersectionObserver play/pause (conserves resources off-screen)
- *  - prefers-reduced-motion + navigator.connection.saveData guard (shows poster only)
+ *  - prefers-reduced-motion + navigator.connection.saveData guard
  *  - Gradient overlay + children slot for heading text
- *  - WebM source inferred from the mp4 path (will 404 gracefully until transcoded)
  */
 export function VideoBackground({
   src,
@@ -30,9 +29,6 @@ export function VideoBackground({
   className = '',
 }: VideoBackgroundProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
-
-  // Derive WebM sibling path — same filename, different extension.
-  const webmSrc = src.replace(/\.mp4$/i, '.webm')
 
   useEffect(() => {
     const video = videoRef.current
@@ -85,8 +81,6 @@ export function VideoBackground({
         preload="metadata"
         poster={poster}
       >
-        {/* WebM first (smaller); MP4 as universal fallback. */}
-        <source src={webmSrc} type="video/webm" />
         <source src={src} type="video/mp4" />
       </video>
 

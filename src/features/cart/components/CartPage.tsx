@@ -84,6 +84,7 @@ export function CartPage({
                 items={items}
                 summary={summary}
                 onChangeDateClick={onChangeDateClick}
+                onClearCart={onClearCart}
               />
             </div>
           </div>
@@ -99,10 +100,12 @@ function CheckoutPanel({
   items,
   summary,
   onChangeDateClick,
+  onClearCart,
 }: {
   items: CartItem[]
   summary: CartSummary
   onChangeDateClick?: () => void
+  onClearCart: () => void
 }) {
   // ── Customer (persisted in localStorage) ──────────────────────────────────
   const [customer, setCustomer] = useState<Customer>({ name: '', email: '', phone: '' })
@@ -189,6 +192,8 @@ function CheckoutPanel({
         return
       }
 
+      // Clear the cart now that the order is confirmed
+      onClearCart()
       setOrderResult({ status: 'success', orderId: data.orderId, message: data.message })
     } catch (err) {
       setOrderResult({
